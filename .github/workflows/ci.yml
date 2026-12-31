@@ -1,0 +1,86 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    outputs:
+      extension: ${{ steps.port.outputs.tree }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Verify
+        run: npm run check
+
+      - name: Generated files are up to date with palette.json
+        run: |
+          if [[ -n "$(git status --short)" ]]; then
+            git status --short
+            echo "::error::Generated files drift from palette.json. Run 'npm run build' and commit the result."
+            exit 1
+          fi
+
+      - name: Check the SillyTavern extension
+        id: port
+        shell: bash
+        run: |
+          port=ports/sillytavern/Fadetouched
+          test -f "$port/LICENSE"
+          node -e 'const m = require("./ports/sillytavern/Fadetouched/manifest.json"); if (m.js !== "index.js" || !m.version) process.exit(1)'
+          test -f "$port/index.js"
+          for file in "$port"/*.js; do node --check "$file"; done
+          echo "tree=$(git rev-parse HEAD:$port)" >> "$GITHUB_OUTPUT"
+
+  sync-sillytavern:
+    needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency: sync-sillytavern
+    steps:
+      - name: Publish the extension at the branch root
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TREE: ${{ needs.verify.outputs.extension }}
+        run: |
+          api="repos/$GITHUB_REPOSITORY/git"
+          ref=heads/sillytavern
+          [[ "$TREE" =~ ^[0-9a-f]{40}$ ]]
+          main=$(gh api "$api/ref/heads/main" --jq '.object.sha')
+          if [[ "$main" != "$GITHUB_SHA" ]]; then
+            echo "Skipping a superseded main commit."
+            exit 0
+          fi
+
+          parent=$(gh api "$api/matching-refs/$ref" --jq '.[] | select(.ref == "refs/heads/sillytavern") | .object.sha')
+          args=()
+          if [[ -n "$parent" ]]; then
+            current=$(gh api "$api/commits/$parent" --jq '.tree.sha')
+            if [[ "$current" == "$TREE" ]]; then
+              echo "SillyTavern is up to date."
+              exit 0
+            fi
+            args+=(-f "parents[]=$parent")
+          fi
+
+          # Reuse the verified directory tree without including main's history.
+          commit=$(gh api "$api/commits" -f "tree=$TREE" "${args[@]}" \
+            -f "message=chore(sillytavern): sync extension from ${GITHUB_SHA:0:12}" --jq '.sha')
+          if [[ -n "$parent" ]]; then
+            gh api --method PATCH "$api/refs/$ref" -f "sha=$commit" --silent
+          else
+            gh api "$api/refs" -f "ref=refs/$ref" -f "sha=$commit" --silent
+          fi
+          echo "Published $commit on sillytavern."

@@ -1,0 +1,1103 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fadetouched browser checks</title>
+<style id="custom-style"></style>
+<style>
+    small { opacity: .7; }
+    /* SillyTavern's native No Blur Effect rules */
+    body.no-blur * { backdrop-filter: unset !important; }
+    body.no-blur #bg1, body.no-blur #bg_custom { filter: unset; }
+    body.no-blur .popup[open]::backdrop { backdrop-filter: none; }
+</style>
+<style>.interactable { border-radius: 5px; }</style>
+<style>
+    .stwii--trigger:not([data-stwii--badge-count="0"])::after { content: attr(data-stwii--badge-count); }
+</style>
+<body>
+<div id="rm_ch_create_block">
+    <form id="form_create">
+        <div id="descriptionWrapper"><span class="mdhotkey_location">Description</span><textarea id="description_textarea" name="description"></textarea></div>
+        <div id="firstMessageWrapper"><span class="mdhotkey_location">First message</span><textarea id="firstmessage_textarea" name="first_mes"></textarea></div>
+        <select id="char-management-dropdown"><option disabled selected>More...</option><option id="renameCharButton">Rename</option></select>
+    </form>
+</div>
+<div id="character_popup" style="display:none">
+    <div id="character_popup_text">Advanced Definitions</div>
+    <div class="inline-drawer"><div class="inline-drawer-content"><textarea id="system_prompt_textarea"></textarea></div></div>
+    <div class="inline-drawer"><div class="inline-drawer-content"><textarea id="creator_textarea"></textarea></div></div>
+    <div id="mes_example_div"><textarea id="mes_example_textarea"></textarea></div>
+    <div id="depth_prompt_div"><textarea id="depth_prompt_prompt"></textarea></div>
+    <div id="personality_div"><h4><span>Personality</span></h4><textarea form="form_create" name="personality" id="personality_textarea"></textarea></div>
+    <div id="scenario_div"><h4><span>Scenario</span></h4><textarea form="form_create" name="scenario" id="scenario_pole"></textarea></div>
+</div>
+<div id="rm_characters_block">
+    <div class="rm_tag_filter">
+        <span class="tag actionable selected"></span>
+        <span class="tag excluded"><span class="tag_name">Excluded</span></span>
+        <span class="tag" style="color: rgb(234, 201, 230)">Custom</span>
+    </div>
+    <i id="charListGridToggle" class="fa-solid fa-table-cells-large" title="Grid"></i>
+    <div id="rm_print_characters_block" style="width: 510px">
+        <div class="character_select"><div class="avatar"></div><span class="ch_name">A very long character name</span></div>
+        <div class="group_select"></div><div class="bogus_folder_select"></div>
+    </div>
+</div>
+<div id="bg1"></div>
+<div id="bg_custom"></div>
+<div id="shadow_popup" hidden></div>
+<dialog class="popup" id="blur-test" open hidden></dialog>
+<div id="Backgrounds">
+    <div class="bg-header-row-2"></div>
+    <div id="bg_tabs">
+        <ul class="bg_tabs_list"><li class="bg_tab_button ui-tabs-active">Global</li></ul>
+        <div class="bg_tab_panel"><div id="bg_menu_content">
+            <div class="bg_example selected-background" title="Mountain"></div>
+            <div class="bg_example" title="City"></div>
+        </div></div>
+        <div class="bg_tab_panel" hidden><div id="bg_custom_content"></div></div>
+    </div>
+</div>
+<div id="top-settings-holder">
+    <div class="drawer" id="ai-config-button">
+        <div class="drawer-toggle"><div class="drawer-icon closedIcon interactable" tabindex="0"></div></div>
+        <div class="drawer-content" id="left-nav-panel">
+            <div id="lm_button_panel_pin_div"><input type="checkbox" id="lm_button_panel_pin"></div>
+        </div>
+    </div>
+    <div class="drawer">
+        <div class="drawer-toggle"></div>
+        <div class="drawer-content" id="WorldInfo">
+            <div><div id="WI_panel_pin_div"><input type="checkbox" id="WI_panel_pin"></div><h3>Worlds/Lorebooks</h3></div>
+            <div id="world_popup"><div id="world_popup_entries_list"></div></div>
+        </div>
+    </div>
+</div>
+<div class="drawer">
+    <div class="drawer-toggle"></div>
+    <div class="drawer-content" id="user-settings-block">
+        <div name="userSettingsRowOne"><h3>User Settings</h3></div>
+        <textarea id="settingsSearch" placeholder="Search settings"></textarea>
+        <div id="user-settings-block-content">
+            <div id="UI-Theme-Block">
+                <div id="UI-presets-block"><select id="themes"></select></div>
+                <div class="flexFlowColumn"><label><input id="messageTimerEnabled" type="checkbox">Message timer</label></div>
+            </div>
+            <div id="UI-Customization"></div>
+            <div id="power-user-option-checkboxes"></div>
+        </div>
+    </div>
+</div>
+<div class="drawer">
+    <div class="drawer-toggle"></div>
+    <div id="rm_extensions_block" class="drawer-content">
+        <div class="extensions_block">
+            <div><h3>Extensions</h3></div>
+            <div id="extensions_settings"></div>
+            <div id="extensions_settings2"><div id="late-extension"></div></div>
+        </div>
+    </div>
+</div>
+<div class="drawer">
+    <div class="drawer-toggle"></div>
+    <div id="PersonaManagement" class="drawer-content">
+        <div><div><div><h3>Persona Management</h3></div></div></div>
+        <div id="user_avatar_block" class="gridView">
+            <div class="avatar-container selected"><div class="avatar"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" alt=""></div></div>
+            <div class="avatar-container locked_to_chat"></div>
+        </div>
+        <div class="persona_management_current_persona"><textarea id="persona_description"></textarea></div>
+    </div>
+</div>
+<div id="completion_prompt_manager"><ul id="completion_prompt_manager_list">
+    <li class="completion_prompt_manager_prompt">
+        <span class="completion_prompt_manager_prompt_name"><a class="prompt-manager-inspect-action">Character knowledge and perspective</a></span>
+        <span><span class="prompt_manager_prompt_controls"><span></span><span class="prompt-manager-edit-action"></span><span class="prompt-manager-toggle-action"></span></span></span>
+        <span class="prompt_manager_prompt_tokens">1248</span>
+    </li>
+    <li class="completion_prompt_manager_prompt completion_prompt_manager_marker completion_prompt_manager_prompt_disabled">
+        <span class="completion_prompt_manager_prompt_name">Relationships</span>
+    </li>
+</ul></div>
+<select id="settings_preset_openai"><option>Selected</option><option>Other</option></select>
+<span class="select2-container">
+    <span class="select2-dropdown">
+        <span class="select2-results">
+            <span class="select2-results__option select2-results__option--selected" aria-selected="true">Selected</span>
+            <span class="select2-results__option select2-results__option--highlighted">Highlighted</span>
+        </span>
+    </span>
+</span>
+<input id="ft-check" type="checkbox">
+<input id="ft-range" type="range" value="35">
+<div class="drawer-content">
+    <i class="inline-drawer-icon fa-circle-chevron-down"></i>
+    <i class="fa-solid fa-file-import"></i>
+</div>
+<button id="gg_copyDebugLogs" class="btn btn-secondary">Copy Debug Logs</button>
+<button id="gg_clearDebugLogs" class="btn btn-secondary" disabled>Clear Logs</button>
+<div id="heading-checks">
+    <h3>API</h3>
+    <div id="rm_button_selected_ch"><h2>Character</h2></div>
+    <div class="scenario_override"><div class="standoutHeader"><h3>Scenario</h3></div></div>
+</div>
+<div id="chat"><div class="mes" is_user="false">
+    <div class="mesAvatarWrapper"><div class="avatar"><img alt=""></div><div class="mesIDDisplay">#6</div><div class="mes_timer">2s</div><div class="tokenCounterDisplay">73t</div></div>
+    <div class="swipe_left"></div>
+    <div class="mes_block"><div class="ch_name flex-container">
+        <div class="flex-container flex1"><div class="flex-container"><span class="name_text">Speaker</span><small class="timestamp">December 30, 2026 6:22 PM</small></div></div>
+        <div class="mes_buttons"><div class="mes_button mes_edit"></div></div>
+    </div><div class="mes_text">Message</div></div>
+    <div class="swipeRightBlock"><div class="swipe_right"></div><div class="swipes-counter">2/3</div></div>
+</div></div>
+<div id="send_form">
+    <div id="nonQRFormItems"><div id="leftSendForm"></div><textarea id="send_textarea"></textarea><div id="rightSendForm"></div></div>
+    <div id="gg-action-button-container"><button id="guide">Guides</button></div>
+</div>
+<div id="select_chat_popup"><div id="select_chat_div"></div></div>
+<output id="result">Running</output>
+<script type="module">
+const output = document.querySelector('#result');
+const row = document.querySelector('#chat .mes');
+const originalMessage = row.cloneNode(true);
+const swipeRight = row.querySelector('.swipe_right');
+const tokens = row.querySelector('.tokenCounterDisplay');
+const style = document.querySelector('#custom-style');
+const events = {};
+let saves = 0;
+const context = {
+    eventSource: {
+        on(name, handler) { events[name] = handler; },
+        removeListener(name, handler) { if (events[name] === handler) delete events[name]; },
+    },
+    eventTypes: {
+        APP_READY: 'ready', THEME_UPDATED: 'theme', POPUP_OPENED: 'popup',
+        GENERATION_AFTER_COMMANDS: 'prepareReply', GENERATION_STOPPED: 'stopReply',
+    },
+    POPUP_TYPE: { TEXT: 1, CONFIRM: 2, INPUT: 3, DISPLAY: 4, CROP: 5 },
+    extensionSettings: { fadetouched: { unrelated: true } },
+    saveSettingsDebounced() { saves++; },
+};
+globalThis.SillyTavern = { getContext: () => context };
+function check(condition, message) {
+    if (!condition) throw new Error(message);
+}
+try {
+    const body = document.body;
+    await import('../Fadetouched/index.js');
+    check(!body.classList.contains('ft-glass') && !document.querySelector('#ft-glass-settings'), 'Inactive theme');
+    const glass = await fetch('../Fadetouched.json').then(r => r.json());
+    check(glass.chat_display === 0, 'No custom chat mode required');
+    context.extensionSettings.fadetouched.glass = { chat: -3, blur: '9', wallpaper: 0, layout: 'Unknown' };
+    style.textContent = glass.custom_css;
+    events.theme();
+    events.ready();
+    const link = document.querySelector('link[href$="/glass.css"]');
+    check(link && body.classList.contains('ft-glass') && !body.classList.contains('ripplestyle'), 'Standalone activation');
+    await waitForGlass();
+    const icon = document.querySelector('#ai-config-button .drawer-icon');
+    const pin = document.querySelector('#lm_button_panel_pin');
+    const panel = document.querySelector('#left-nav-panel');
+    const css = selector => getComputedStyle(document.querySelector(selector));
+    const card = document.createElement('div');
+    card.className = 'wi-card-entry';
+    body.append(card);
+    check(getComputedStyle(card).padding === '2px' && getComputedStyle(card).margin === '2px', 'Default lorebook card spacing');
+    card.remove();
+    check(css(':root').getPropertyValue('--golden').trim() === '#d7be86' && css(':root').getPropertyValue('--warning').trim() === '#d7a176', 'Fadetouched status colors');
+    function samplePopup(type, html, classes = '') {
+        const dlg = document.createElement('dialog');
+        dlg.className = 'popup ' + classes;
+        dlg.innerHTML = '<div class="popup-body"><div class="popup-content"></div></div>';
+        const content = dlg.querySelector('.popup-content');
+        content.innerHTML = html;
+        const popup = { dlg, content, type };
+        events.popup(popup);
+        return popup;
+    }
+    const types = context.POPUP_TYPE;
+    const confirmation = samplePopup(types.CONFIRM, '<h3>Continue?</h3>');
+    check(confirmation.dlg.dataset.ftPopup === 'Letter', 'Letter confirmation');
+    for (const popup of [
+        samplePopup(types.INPUT, 'Name'),
+        samplePopup(types.TEXT, 'Details'),
+        samplePopup(types.CONFIRM, 'Long text '.repeat(40)),
+        samplePopup(types.CONFIRM, '<input type="checkbox">'),
+        samplePopup(types.CONFIRM, 'Choose', 'wide_dialogue_popup'),
+    ]) check(popup.dlg.dataset.ftPopup === 'Glass', 'Glass forms and extended prompts');
+    for (const popup of [
+        samplePopup(types.CROP, ''), samplePopup(types.DISPLAY, ''),
+        samplePopup(types.TEXT, '', 'large_dialogue_popup'),
+        samplePopup(types.TEXT, '', 'swipe_picker_popup'),
+        samplePopup(types.TEXT, '', 'transparent_dialogue_popup'),
+    ]) check(!popup.dlg.dataset.ftPopup, 'Preserve specialized dialogs');
+    body.append(confirmation.dlg);
+    confirmation.dlg.firstElementChild.insertAdjacentHTML('beforeend', '<div class="popup-controls"><button class="menu_button popup-button-ok">Yes</button><button class="menu_button popup-button-cancel">No</button></div>');
+    const [yes, no] = confirmation.dlg.querySelectorAll('.popup-controls button');
+    check(+getComputedStyle(yes).order <= +getComputedStyle(no).order, 'Yes before No');
+    context.Popup = { util: { popups: [confirmation] } };
+    check(getComputedStyle(confirmation.dlg.querySelector('h3')).textAlign === 'center', 'Center Letter heading');
+    const alerts = document.createElement('div');
+    alerts.id = 'toast-container';
+    body.append(alerts);
+    const pixel = document.createElement('canvas').getContext('2d');
+    function alertAlpha(item) {
+        pixel.clearRect(0, 0, 1, 1);
+        pixel.fillStyle = getComputedStyle(item).backgroundColor;
+        pixel.fillRect(0, 0, 1, 1);
+        return pixel.getImageData(0, 0, 1, 1).data[3];
+    }
+    for (const type of ['success', 'info', 'warning', 'error']) {
+        const item = document.createElement('div');
+        item.className = 'toast toast-' + type;
+        alerts.append(item);
+        check(alertAlpha(item) === 204 && getComputedStyle(item, '::before').maskImage !== 'none', 'Translucent Bloom ' + type);
+    }
+    check(new Set([...alerts.children].map(item => getComputedStyle(item).backgroundColor)).size === 4, 'Distinct Bloom tints');
+    body.classList.add('no-blur');
+    check(alertAlpha(alerts.firstChild) === 255 && getComputedStyle(alerts.firstChild).backdropFilter === 'none', 'Opaque Bloom without blur');
+    alerts.remove();
+    check(getComputedStyle(confirmation.dlg).backgroundColor === 'rgb(22, 27, 41)', 'Opaque Letter when blur is off');
+    body.classList.remove('no-blur');
+    if (CSS.supports('scrollbar-color', 'red transparent') && !matchMedia('(forced-colors: active)').matches) {
+        for (const selector of ['#left-nav-panel', '#completion_prompt_manager_list', '#chat']) {
+            check(css(selector).scrollbarColor === 'rgba(168, 222, 212, 0.65) rgba(0, 0, 0, 0)', 'Glass scrollbar ' + selector);
+            check(css(selector).scrollbarWidth === 'thin', 'Thin scrollbar ' + selector);
+        }
+    }
+    const active = css('.prompt-manager-toggle-action');
+    check(active.color === 'rgb(168, 222, 212)' && active.opacity === '1', 'Enabled prompt switch');
+    document.querySelector('.completion_prompt_manager_prompt').classList.add('completion_prompt_manager_prompt_disabled');
+    check(active.color !== 'rgb(168, 222, 212)', 'Inactive prompt switch');
+    check(css('.completion_prompt_manager_prompt').opacity === '1', 'Keep disabled prompt controls readable');
+    check(css('.prompt-manager-inspect-action').color === 'rgb(163, 181, 180)', 'Muted disabled prompt name');
+    check(css('.completion_prompt_manager_marker .completion_prompt_manager_prompt_name').color === 'rgb(216, 201, 236)', 'Lavender prompt marker');
+    check(css('.completion_prompt_manager_prompt_name').whiteSpace === 'normal', 'Long prompt names wrap');
+    check(css('.prompt_manager_prompt_controls').gridTemplateColumns.split(' ').length === 3, 'Reserve each prompt action slot');
+    check(css('#settings_preset_openai').colorScheme === 'dark', 'Dark select');
+    const chapterMenus = document.createElement('div');
+    chapterMenus.innerHTML = `
+        <div id="options"><div class="options-content"><a>Note</a><hr><a>Chats</a><hr><a id="option_delete_mes">Delete</a></div></div>
+        <div id="extensionsMenu"><div class="extension_container"><div>Tools</div></div></div>
+        <div id="gg_tools_menu"><a class="interactable">Send</a><hr><a>Undo</a><hr><a>Edit</a></div>
+        <div id="pg_tools_menu"><a class="interactable">Guide</a><hr><a>Manage</a></div>`;
+    body.append(chapterMenus);
+    const chapterTitle = (selector, pseudo = '::before') => getComputedStyle(chapterMenus.querySelector(selector), pseudo).content;
+    check(chapterTitle('#options') === '"Context"' && chapterTitle('#options hr:last-of-type') === '"Messages"', 'Chat chapters');
+    check(css('#options hr').backgroundColor === 'rgba(0, 0, 0, 0)' && css('#option_delete_mes').color === 'rgb(239, 185, 175)', 'Clear heading and destructive action');
+    check(chapterTitle('#gg_tools_menu hr') === '"History"' && chapterTitle('#pg_tools_menu hr') === '"Manage"', 'Guided Generations chapters');
+    check(chapterTitle('#extensionsMenu', '::after') === 'none', 'No empty media heading');
+    chapterMenus.querySelector('#extensionsMenu').insertAdjacentHTML('beforeend', '<div id="sd_gen">Image</div>');
+    check(chapterTitle('#extensionsMenu', '::after') === '"Media"' && css('#sd_gen').order === '2', 'Late media action');
+    chapterMenus.remove();
+    for (const id of ['#settings_preset_openai', '#char-management-dropdown']) {
+        check(css(id).borderTopWidth === '1px', 'Visible dropdown edge');
+    }
+    const more = document.querySelector('#char-management-dropdown');
+    const placeholderStyle = getComputedStyle(more.options[0]);
+    check(more.options[0].disabled && placeholderStyle.color !== getComputedStyle(more.options[1]).color, 'Muted disabled More placeholder');
+    const openMenu = (field = more) => field.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }));
+    if (innerWidth > 1000 && HTMLElement.prototype.showPopover) {
+        let changes = 0;
+        more.onchange = () => changes++;
+        openMenu();
+        const list = document.querySelector('.ft-picker:popover-open');
+        check(list && getComputedStyle(list).backgroundColor === 'rgba(17, 32, 30, 0.86)', 'Open Glass menu');
+        list.querySelector('[aria-disabled="true"]').click();
+        check(more.selectedIndex === 0 && changes === 0, 'Disabled actions ignored');
+        list.querySelector('[role="option"]:last-child').click();
+        check(more.selectedOptions[0].id === 'renameCharButton' && changes === 1 && !list.isConnected, 'Native change dispatched once');
+        more.add(new Option('Later'));
+        openMenu();
+        check(document.querySelectorAll('.ft-picker [role="option"]').length === 3, 'Refresh options on open');
+        document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        check(!document.querySelector('.ft-picker') && document.activeElement === more && changes === 1, 'Escape restores focus without changing');
+        const dialog = document.createElement('dialog');
+        dialog.innerHTML = '<label for="sort">Sort order</label><select id="sort" aria-controls="results"><option>Default</option><optgroup label="Name"><option>A-Z</option><option>Z-A</option></optgroup></select>';
+        body.append(dialog);
+        dialog.showModal();
+        const sort = dialog.querySelector('select');
+        openMenu(sort);
+        const menu = dialog.querySelector('.ft-picker:popover-open');
+        check(menu?.getAttribute('aria-label') === 'Sort order', 'Dynamic dropdown in a modal');
+        check(menu.querySelector('.ft-picker-group')?.textContent === 'Name', 'Option group preserved');
+        menu.querySelectorAll('[role="option"]')[2].click();
+        check(sort.selectedIndex === 2 && sort.getAttribute('aria-controls') === 'results', 'Selection and existing attributes preserved');
+        for (let i = 0; i < 7; i++) sort.add(new Option('Extra ' + i));
+        openMenu(sort);
+        const search = dialog.querySelector('#ft-picker input');
+        check(search && document.activeElement === search, 'Ten options enable search');
+        function filter(term) {
+            search.value = term;
+            search.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+        filter('missing');
+        check(!dialog.querySelector('[role="status"]').hidden, 'No results indication');
+        filter('TRA 4');
+        check(dialog.querySelector('.ft-picker-group').hidden, 'Filter empty groups');
+        check(dialog.querySelector('.ft-active')?.textContent === 'Extra 4', 'Case-insensitive substring search');
+        search.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+        check(sort.value === 'Extra 4' && document.activeElement === sort, 'Enter selects the filtered option');
+        for (const attr of ['multiple', 'size="3"', 'class="select2-hidden-accessible"', 'disabled', 'id="world_editor_select"']) {
+            const holder = document.createElement('div');
+            holder.innerHTML = '<select ' + attr + '><option>Original</option></select>';
+            dialog.append(holder);
+            check(openMenu(holder.firstElementChild) && !document.querySelector('.ft-picker'), 'Preserve native or enhanced field ' + attr);
+        }
+        dialog.close();
+        dialog.remove();
+    }
+    check(css('.select2-dropdown').backgroundColor === 'rgba(17, 32, 30, 0.86)', 'Searchable dropdown surface');
+    check(css('.select2-results__option--selected').backgroundColor === 'rgba(168, 222, 212, 0.094)', 'Searchable selected option');
+    check(css('.select2-results__option--highlighted').backgroundColor === 'rgba(168, 222, 212, 0.157)', 'Searchable highlighted option');
+    document.querySelector('.select2-results').id = 'select2-world_editor_select-results';
+    check(css('.select2-dropdown').backgroundColor !== 'rgba(17, 32, 30, 0.86)', 'Keep lorebook results styling');
+    check(css('.bg_tab_button').boxShadow.includes('inset'), 'Active gallery tab underline');
+    check(css('.selected-background').outlineColor === 'rgb(168, 222, 212)', 'Selected background accent');
+    const views = document.getElementById('charListGridToggle');
+    const columns = () => css('#rm_print_characters_block').gridTemplateColumns.split(' ').length;
+    check(views.title.startsWith('Album') && columns() === 4, 'Album starts with four columns');
+    check(css('.character_select .avatar').aspectRatio === '3 / 4', 'Portrait aspect ratio');
+    check(css('.character_select .ch_name').webkitLineClamp === '2', 'Two-line character names');
+    check(css('.rm_tag_filter .selected').color === 'rgb(168, 222, 212)', 'Included filter');
+    check(css('.rm_tag_filter .excluded').borderTopStyle === 'dashed' && css('.excluded .tag_name').textDecorationLine === 'line-through', 'Excluded filter');
+    check(css('.rm_tag_filter .tag:last-child').color === 'rgb(234, 201, 230)', 'Keep custom tag color');
+    check(css('#ft-check').backgroundColor === 'rgba(0, 0, 0, 0)' && css('#ft-check').borderTopWidth !== '0px', 'Outlined checkbox');
+    document.querySelector('#ft-check').click();
+    check(css('#ft-check').backgroundColor === 'rgb(168, 222, 212)', 'Mint check');
+    check(css('#ft-range').backgroundImage.includes('gradient'), 'Thin slider track');
+    const tracker = document.createElement('div');
+    tracker.className = 'stwii--trigger';
+    tracker.style.cssText = 'left: 12px; top: 480px';
+    body.append(tracker);
+    const badgeContent = () => getComputedStyle(tracker, '::after').content;
+    check(badgeContent() === 'none', 'Hide WorldInfoInfo badge before count arrives');
+    for (const count of ['8', '', '0', '12']) {
+        tracker.setAttribute('data-stwii--badge-count', count);
+        check(badgeContent() === (Number(count) ? JSON.stringify(count) : 'none'), 'WorldInfoInfo badge for ' + JSON.stringify(count));
+    }
+    check(css('.stwii--trigger').position === 'fixed' && tracker.getBoundingClientRect().top === 0, 'Dock WorldInfoInfo above pinned presets');
+    check(getComputedStyle(document.querySelector('.fa-file-import'), '::before').maskImage !== 'none', 'Outline import icon');
+    check(getComputedStyle(document.querySelector('.drawer-content .inline-drawer-icon'), '::before').transform !== 'none', 'Section chevron');
+    const presetSelect = document.querySelector('#settings_preset_openai');
+    const presetColors = () => [...presetSelect.options].map(option => getComputedStyle(option).backgroundColor);
+    const [selectedColor, otherColor] = presetColors();
+    check(selectedColor !== otherColor, 'Distinct selected preset');
+    presetSelect.selectedIndex = 1;
+    const [firstColor, secondColor] = presetColors();
+    check(firstColor === otherColor && secondColor === selectedColor, 'Preset highlight follows selection');
+    presetSelect.selectedIndex = 0;
+    check(css('#gg_copyDebugLogs').backgroundColor === 'rgb(29, 48, 49)' && css('#gg_clearDebugLogs').color !== css('#gg_copyDebugLogs').color, 'Guided Generations log buttons');
+    for (const heading of document.querySelectorAll('#heading-checks h3, #rm_button_selected_ch')) {
+        check(getComputedStyle(heading).borderLeftWidth === '0px', 'No decorative heading border');
+    }
+    check(panel.querySelectorAll('.ft-menu-header').length === 1 && panel.querySelector('.ft-menu-pin input') === pin, 'Single header with native pin');
+    check(document.querySelector('#WorldInfo h3 + .ft-lore-views + .ft-menu-pin + .ft-menu-close'), 'Keep lorebook title and controls');
+    let toggles = 0;
+    icon.parentElement.onclick = () => toggles++;
+    panel.querySelector('.ft-menu-close').click();
+    check(toggles === 1, 'Close through native trigger');
+    const dot = () => getComputedStyle(icon.parentElement, '::after').content;
+    check(getComputedStyle(icon, '::before').maskImage !== 'none', 'Outline menu icon');
+    check(getComputedStyle(icon).boxShadow === 'none' && dot() === 'none', 'Closed menu');
+    const idleColor = getComputedStyle(icon).color;
+    icon.focus();
+    icon.classList.replace('closedIcon', 'openIcon');
+    check(getComputedStyle(icon).borderRadius === '0px', 'Straight menu underline');
+    check(getComputedStyle(icon).color !== idleColor, 'Open menu color');
+    check(getComputedStyle(icon).boxShadow.includes('inset') && dot() === 'none', 'Open menu underline');
+    panel.classList.add('openDrawer');
+    const other = document.querySelector('#WorldInfo');
+    other.classList.add('openDrawer');
+    // Simulate SillyTavern closing a panel on unpin when another is open.
+    pin.onclick = () => {
+        panel.classList.toggle('pinnedOpen', pin.checked);
+        icon.classList.toggle('drawerPinnedOpen', pin.checked);
+        if (!pin.checked && document.querySelectorAll('.openDrawer').length > 1) {
+            panel.classList.replace('openDrawer', 'closedDrawer');
+            icon.classList.replace('openIcon', 'closedIcon');
+        }
+    };
+    pin.click();
+    check(dot() === 'none' && getComputedStyle(icon).boxShadow.includes('inset'), 'Pinned menu keeps underline without a dot');
+    pin.click();
+    check(panel.classList.contains('openDrawer') && icon.classList.contains('openIcon'), 'Unpin keeps drawer and toolbar open');
+    check(other.classList.contains('openDrawer') && !panel.classList.contains('pinnedOpen') && !icon.classList.contains('drawerPinnedOpen'), 'Native unpin preserved');
+    const pinStyle = () => getComputedStyle(pin.parentElement.querySelector('svg')).fill;
+    check(pinStyle() === 'none', 'Unpinned outline');
+    pin.click();
+    check(pinStyle() !== 'none' && getComputedStyle(pin.parentElement).backgroundColor === 'rgba(0, 0, 0, 0)', 'Fill only the pin');
+    pin.click();
+    icon.classList.replace('openIcon', 'closedIcon');
+    check(document.activeElement === icon && getComputedStyle(icon).color === idleColor, 'Closed menu keeps focus without active color');
+    const inputs = [...document.querySelectorAll('#ft-glass-settings input')];
+    check(inputs[0].getAttribute('aria-label') === 'Chat message opacity' && inputs.every(input =>
+        document.getElementById(input.getAttribute('aria-describedby'))?.textContent), 'Describe all five appearance sliders');
+    const values = () => inputs.map(input => input.value).join(',');
+    check(values() === '85,80,86,8,0' && saves === 0, 'Validate without writing or duplicating controls');
+    check(getComputedStyle(row).backgroundColor === glass.bot_mes_blur_tint_color, 'Match default bot opacity to theme');
+    check(css('#chat .timestamp').opacity === '1', 'Keep timestamps fully opaque');
+    row.setAttribute('is_user', 'true');
+    check(getComputedStyle(row).backgroundColor === glass.user_mes_blur_tint_color, 'Match default user opacity to theme');
+    row.setAttribute('is_user', 'false');
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const motionEnabled = () => css('#send_form').transitionDuration !== '0s';
+    check(motionEnabled() === !reduced, 'Follow system motion preference');
+    body.classList.add('reduced-motion');
+    check(!motionEnabled() && css('#chat .mes_buttons').transitionDuration === '0s', 'Stop theme transitions with SillyTavern reduced motion');
+    body.classList.remove('reduced-motion');
+    check(motionEnabled() === !reduced, 'Restore system motion preference');
+    if (matchMedia('(max-width: 700px), (pointer: coarse)').matches) {
+        check(getComputedStyle(inputs[0]).height === '36px', 'Larger glass slider targets');
+        check(css('#chat .ft-fold').width === '44px' && css('#chat .swipe_right').height === '44px', 'Large fold and swipe targets');
+        check(css('#chat .mes_button').minHeight === '40px', 'Larger message actions');
+    }
+    if (innerWidth <= 700) {
+        check(css('#chat .timestamp').whiteSpace === 'normal' && css('#chat .ch_name > .flex-container').minWidth === '0px', 'Allow narrow headers to wrap');
+    }
+    for (const input of inputs) {
+        input.valueAsNumber++;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        check(document.querySelector('output[for="' + input.id + '"]').value.startsWith(input.value), 'Live value');
+    }
+    check(saves === 5 && context.extensionSettings.fadetouched.unrelated, 'Preserve other preferences');
+    check(getComputedStyle(row).backdropFilter === 'blur(9px)', 'Message blur');
+    const wallpaperFilters = () => ['#bg1', '#bg_custom'].map(id => css(id).filter).join();
+    const popupFilters = () => [css('#shadow_popup').backdropFilter, getComputedStyle(document.querySelector('#blur-test'), '::backdrop').backdropFilter].join();
+    check(wallpaperFilters() === 'blur(1px),blur(1px)', 'Apply both wallpaper filters');
+    body.classList.add('no-blur');
+    check(wallpaperFilters() === 'none,none', 'Disable both wallpaper filters');
+    check(popupFilters() === 'none,none', 'Disable popup blur');
+    check(getComputedStyle(row).backdropFilter === 'none', 'Disable message blur');
+    check(values() === '86,81,87,9,1' && saves === 5, 'Keep blur preferences while disabled');
+    body.classList.remove('no-blur');
+    check(wallpaperFilters() === 'blur(1px),blur(1px)' && getComputedStyle(row).backdropFilter === 'blur(9px)', 'Restore saved blur strengths');
+    check(popupFilters() === 'blur(9px),blur(9px)', 'Restore popup blur');
+    const entries = document.querySelector('#world_popup_entries_list');
+    const entry = uid => {
+        const item = document.createElement('div');
+        item.className = 'world_entry';
+        item.setAttribute('uid', uid);
+        item.innerHTML = '<div class="inline-drawer-header"><button class="inline-drawer-toggle down"></button><textarea name="comment" placeholder="Keys"></textarea><select name="entryStateSelector"><option value="normal">Original</option></select></div>';
+        item.querySelector('button').onclick = e => {
+            e.target.classList.toggle('down');
+            e.target.classList.toggle('up');
+        };
+        return item;
+    };
+    entries.append(entry(1), entry(2));
+    const redraw = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    await redraw();
+    check(other.dataset.ftLore === 'Desk' && entries.querySelector('[uid="1"] .up'), 'Desk opens first entry');
+    document.querySelector('.ft-lore-list button:last-child').click();
+    const memo = entries.querySelector('[uid="2"] textarea');
+    memo.value = 'New title';
+    memo.dispatchEvent(new Event('input', { bubbles: true }));
+    check(document.querySelector('.ft-lore-list [aria-current="true"] strong').textContent === memo.value, 'Desk title sync');
+    document.querySelector('.ft-lore-views button:last-of-type').click();
+    check(other.dataset.ftLore === 'Ledger' && entries.querySelector('[uid="2"] textarea') === memo && entries.querySelectorAll('.up').length === 1, 'Keep native entry across views');
+    entries.replaceChildren(entry(3));
+    await redraw();
+    check(document.querySelectorAll('.ft-lore-list button').length === 1, 'Refresh catalog after pagination');
+    const composer = document.querySelector('#ft-composer');
+    const draft = document.querySelector('#send_textarea');
+    const guide = document.querySelector('#guide');
+    let clicks = 0;
+    guide.onclick = () => clicks++;
+    draft.value = 'Two words';
+    draft.setSelectionRange(0, 3);
+    check(body.dataset.ftComposer === 'Veil' && [...composer.options].map(o => o.value).join() === 'Veil,Echo,Letter', 'Composer choices');
+    for (const name of ['Echo', 'Letter']) {
+        composer.value = name;
+        composer.dispatchEvent(new Event('change', { bubbles: true }));
+        document.querySelector('#guide').click();
+        check(body.dataset.ftComposer === name && draft.value === 'Two words' && draft.selectionEnd === 3, 'Preserve draft in ' + name);
+    }
+    check(clicks === 2 && guide.parentElement.id === 'gg-action-button-container', 'Keep extension toolbar handlers');
+    check(document.querySelector('.ft-writing span').textContent === '2 words', 'Letter word count');
+    const wordLabel = document.querySelector('.ft-writing span');
+    const edits = new MutationObserver(() => {});
+    edits.observe(wordLabel, { childList: true, characterData: true, subtree: true });
+    draft.dispatchEvent(new Event('input', { bubbles: true }));
+    check(!edits.takeRecords().length, 'Skip unchanged word counts');
+    edits.disconnect();
+    const wordText = wordLabel.firstChild;
+    draft.value = 'Two';
+    draft.dispatchEvent(new Event('input', { bubbles: true }));
+    check(wordText.data === '1 word' && wordLabel.firstChild === wordText, 'Update Letter count in place');
+    draft.value = 'Two words';
+    draft.setSelectionRange(0, 3);
+    draft.dispatchEvent(new Event('input', { bubbles: true }));
+    document.querySelector('.ft-writing [title="Bold"]').click();
+    check(draft.value === '**Two** words' && draft.selectionStart === 2 && draft.selectionEnd === 5, 'Format selected words');
+    document.querySelector('.ft-writing [aria-pressed]').click();
+    check(document.querySelector('.ft-writing.ft-expanded'), 'Expand Letter');
+    const letterBar = wordLabel.parentElement;
+    events.theme();
+    check(letterBar.matches('.ft-expanded') && letterBar.querySelector('[aria-pressed="true"]'), 'Keep Letter expanded on theme refresh');
+    check(document.activeElement === draft && draft.value === '**Two** words' && draft.selectionStart === 2 && draft.selectionEnd === 5, 'Preserve Letter focus and selection');
+    check(document.querySelectorAll('.ft-writing').length === 1 && letterBar.nextElementSibling === draft, 'Keep one Letter toolbar beside the draft');
+    const layout = document.querySelector('#ft-message-layout');
+    check([...layout.options].map(o => o.value).join() === 'Haze,Whisper,Duet,Nightfall,Dusk', 'Layout choices');
+    check(body.dataset.ftLayout === 'Haze' && layout.value === 'Haze', 'Invalid layout defaults to Haze');
+    for (const name of ['Whisper', 'Duet', 'Nightfall', 'Dusk']) {
+        layout.value = name;
+        layout.dispatchEvent(new Event('change', { bubbles: true }));
+        check(body.dataset.ftLayout === name && context.extensionSettings.fadetouched.glass.layout === name, 'Save ' + name);
+        if (name === 'Whisper') check(css('#chat .avatar').width === '48px', 'Small Whisper portrait');
+        if (name === 'Duet') {
+            row.style.display = 'flex';
+            row.style.alignItems = 'flex-start';
+            const portrait = row.querySelector('.mesAvatarWrapper');
+            portrait.style.minHeight = '300px';
+            check(row.querySelector('.mes_block').offsetHeight >= portrait.offsetHeight, 'Duet bubble spans portrait and stats');
+            portrait.style.minHeight = row.style.display = row.style.alignItems = '';
+        }
+    }
+    const thread = document.createElement('details');
+    thread.className = 'mes_reasoning_details';
+    thread.innerHTML = '<summary class="mes_reasoning_summary"><div class="mes_reasoning_header"><span class="mes_reasoning_header_title">Thought for a few seconds</span><div class="mes_reasoning_arrow"></div></div></summary><div class="mes_reasoning">Sample</div>';
+    row.querySelector('.mes_text').before(thread);
+    const threadTitle = thread.querySelector('.mes_reasoning_header_title');
+    const threadLabel = pseudo => getComputedStyle(threadTitle, pseudo).content;
+    threadTitle.dataset.duration = '6.25';
+    check(threadLabel('::before') === '"Reasoning"' && threadLabel('::after').includes('6.25'), 'Thread uses native seconds');
+    thread.dataset.state = 'thinking';
+    check(threadLabel('::before') === '"Thinking..."', 'Thread streaming label');
+    thread.dataset.state = 'done';
+    threadTitle.dataset.duration = 'unknown';
+    check(threadLabel('::after') === 'none', 'Omit unavailable timer');
+    thread.querySelector('summary').click();
+    check(thread.open && css('.mes_reasoning').borderLeftWidth === '1px', 'Thread opens with a fine marker');
+    check(threadTitle.textContent === 'Thought for a few seconds', 'Preserve native reasoning title');
+    thread.remove();
+    const incoming = originalMessage;
+    row.after(incoming);
+    await new Promise(requestAnimationFrame);
+    check(incoming.querySelectorAll('.ft-fold').length === 1, 'New message folding');
+    check(incoming.querySelector('.timestamp + .ft-stats .tokenCounterDisplay').dataset.ftTokens === '73 tokens', 'New message stats by name');
+    check(row.querySelector('.mes_block > .ft-swipes .swipe_right') === swipeRight, 'Reuse native swipe controls');
+    const incomingTokens = incoming.querySelector('.tokenCounterDisplay');
+    incomingTokens.innerHTML = '<span>81t</span>';
+    tokens.textContent = '94t';
+    await new Promise(requestAnimationFrame);
+    check(tokens.dataset.ftTokens === '94 tokens' && tokens.textContent === '94t', 'Live token display');
+    incomingTokens.firstChild.firstChild.data = '82t';
+    incomingTokens.firstChild.firstChild.data = '83t';
+    tokens.textContent = '';
+    await Promise.resolve();
+    check(incomingTokens.dataset.ftTokens === '83 tokens' && tokens.dataset.ftTokens === '', 'Batch nested token edits and empty counters');
+    row.querySelector('.ft-fold').click();
+    check(css('#chat .mes_text').display === 'none', 'Collapse message');
+    const editor = document.createElement('textarea');
+    editor.className = 'edit_textarea';
+    row.querySelector('.mes_text').append(editor);
+    check(css('#chat .mes_text').display !== 'none', 'Keep editor visible');
+    const editBar = document.createElement('div');
+    editBar.className = 'mes_edit_buttons';
+    editBar.innerHTML = '<div class="mes_edit_done menu_button"></div><div class="mes_edit_cancel menu_button"></div>';
+    row.querySelector('.ch_name').append(editBar);
+    let confirmed = 0;
+    editBar.firstChild.onclick = () => confirmed++;
+    context.messageFormatting = value => '<strong>' + value + '</strong>';
+    editor.value = 'A draft';
+    editor.focus();
+    const editNav = row.querySelector('.ft-edit-nav');
+    check(editNav.querySelector('small').textContent === '2 words' && editBar.querySelectorAll('.ft-edit-icon').length === 2, 'Seam count and native header icons');
+    editor.value = 'A new draft';
+    editor.dispatchEvent(new Event('input'));
+    editNav.querySelector('button:last-of-type').click();
+    check(editNav.querySelector('small').textContent === '3 words' && row.querySelector('.ft-edit-preview strong').textContent === editor.value && getComputedStyle(editor).display === 'none', 'Preview draft without replacing it');
+    editNav.querySelector('button').click();
+    check(editor.value === 'A new draft' && document.activeElement === editor && row.querySelectorAll('.ft-edit-nav').length === 1, 'Return to original editor');
+    editBar.firstChild.click();
+    check(confirmed === 1, 'Native edit action still runs once');
+    editor.remove();
+    await Promise.resolve();
+    check(!row.querySelector('.ft-edit-nav,.ft-edit-preview'), 'Clean up closed editor');
+    const typing = document.createElement('div');
+    typing.id = 'typing_indicator';
+    row.parentElement.append(typing);
+    for (const type of ['quiet', 'impersonate']) {
+        events.prepareReply(type, {}, false);
+        body.dataset.generating = 'true';
+        await Promise.resolve();
+        check(!document.querySelector('.ft-quill'), 'Skip Quill for ' + type);
+        delete body.dataset.generating;
+        await Promise.resolve();
+    }
+    events.prepareReply('normal', {}, false);
+    body.dataset.generating = 'true';
+    await Promise.resolve();
+    check(document.querySelector('#chat + .ft-quill span')?.textContent === 'Waiting', 'Wait outside existing replies');
+    check(css('#typing_indicator').display === 'none', 'Suppress duplicate typing indicator');
+    context.streamingProcessor = { messageDom: incoming, result: 'Partial reply', type: 'normal' };
+    const elapsed = document.querySelector('.ft-quill small').firstChild;
+    await new Promise(resolve => setTimeout(resolve, 1300));
+    check(document.querySelector('.ft-quill small').firstChild === elapsed && parseInt(elapsed.data) >= 1, 'Update Quill time in place');
+    check(incoming.querySelector('.ch_name + .ft-quill span')?.textContent === 'Writing' && incoming.dataset.ftQuill === 'writing', 'Follow active reply');
+    events.stopReply();
+    check(!document.querySelector('.ft-quill, [data-ft-quill]') && css('#typing_indicator').display !== 'none', 'Restore typing on stop');
+    delete body.dataset.generating;
+    await Promise.resolve();
+    body.dataset.generating = 'true';
+    await Promise.resolve();
+    check(document.querySelectorAll('.ft-quill').length === 1, 'Restart with one generation status');
+    if (innerWidth > 1000 && HTMLElement.prototype.showPopover) openMenu();
+    incoming.remove();
+    style.textContent = '';
+    events.theme();
+    incomingTokens.textContent = '84t';
+    tokens.textContent = '95t';
+    await Promise.resolve();
+    check(!tokens.hasAttribute('data-ft-tokens') && incomingTokens.dataset.ftTokens !== '84 tokens', 'Stop observing attached and detached counters');
+    check(!document.querySelector('.ft-quill, [data-ft-quill]') && !incoming.querySelector('.ft-quill') && !incoming.hasAttribute('data-ft-quill') && !events.stopReply, 'Quill teardown during generation');
+    delete body.dataset.generating;
+    delete context.streamingProcessor;
+    typing.remove();
+    check(!document.querySelector('.ft-picker') && !more.hasAttribute('aria-expanded'), 'Dismiss dropdown on theme switch');
+    check(!body.dataset.ftLayout && !document.querySelector('.ft-fold, .ft-folded'), 'Release layout and folds');
+    check(!body.dataset.ftComposer && !document.querySelector('.ft-writing, .ft-persona'), 'Release composer');
+    check(!other.dataset.ftLore && !document.querySelector('.ft-lore-views, .ft-lore-list') && entries.querySelector('option').text === 'Original', 'Restore native lorebook');
+    check(!editBar.querySelector('.ft-edit-icon'), 'Restore native edit buttons');
+    check(!confirmation.dlg.dataset.ftPopup && !samplePopup(types.CONFIRM, 'Continue?').dlg.dataset.ftPopup, 'Disable popup styling with theme');
+    editBar.remove();
+    check(row.querySelector(':scope > .swipeRightBlock .swipe_right') === swipeRight && row.querySelector('.mesAvatarWrapper .tokenCounterDisplay') === tokens && !document.querySelector('.ft-stats, .ft-swipes'), 'Restore native stats and swipes');
+    if (CSS.supports('scrollbar-color', 'red transparent')) {
+        check(css('#left-nav-panel').scrollbarColor === 'auto', 'Release scrollbar colors on theme switch');
+    }
+    check(!link.isConnected && !document.querySelector('#ft-glass-settings') && !body.style.getPropertyValue('--ft-chat'), 'Glass teardown');
+    check(!document.querySelector('.ft-menu-header, .ft-menu-close, .ft-menu-pin') && panel.firstElementChild === pin.parentElement && document.querySelector('#WI_panel_pin_div + h3'), 'Restore native headers');
+    pin.click();
+    pin.click();
+    check(panel.classList.contains('closedDrawer'), 'Native unpin behavior returns outside Glass');
+    style.textContent = glass.custom_css;
+    events.theme();
+    check(values() === '86,81,87,9,1', 'Saved glass values');
+    row.after(incoming);
+    await new Promise(requestAnimationFrame);
+    check(tokens.dataset.ftTokens === '95 tokens' && incomingTokens.dataset.ftTokens === '84 tokens', 'Refresh counters on activation and reinsertion');
+    incomingTokens.textContent = '85t';
+    await Promise.resolve();
+    check(incomingTokens.dataset.ftTokens === '85 tokens', 'Observe reinserted counters');
+    check(body.dataset.ftLayout === 'Dusk', 'Restore saved layout');
+    check(confirmation.dlg.dataset.ftPopup === 'Letter', 'Reapply active dialog on theme change');
+    confirmation.dlg.remove();
+    context.Popup.util.popups = [];
+    check(other.dataset.ftLore === 'Ledger', 'Restore saved lorebook view');
+    check(body.dataset.ftComposer === 'Letter' && document.querySelectorAll('.ft-writing').length === 1, 'Restore independent composer');
+    check(!letterBar.matches('.ft-expanded') && letterBar.querySelector('[aria-pressed="false"]'), 'Reset expansion after leaving the theme');
+    letterBar.querySelector('[aria-pressed]').click();
+    const replacementDraft = draft.cloneNode();
+    replacementDraft.value = 'A replacement draft';
+    draft.replaceWith(replacementDraft);
+    events.theme();
+    check(letterBar.matches('.ft-expanded') && wordText.data === '3 words', 'Keep Letter expanded when rebinding a draft');
+    replacementDraft.value = 'One';
+    replacementDraft.dispatchEvent(new Event('input', { bubbles: true }));
+    check(wordText.data === '1 word', 'Count words in the replacement draft');
+    replacementDraft.replaceWith(draft);
+    Object.assign(context.extensionSettings.fadetouched.glass, { chat: 58, panels: 68 });
+    events.theme();
+    check(values() === '58,68,87,9,1' && saves === 12, 'Respect previously saved opacity without rewriting it');
+    document.querySelector('#ft-glass-settings button').click();
+    check(!letterBar.matches('.ft-expanded') && !letterBar.isConnected, 'Reset expanded Letter when switching to Veil');
+    check(values() === '85,80,86,8,2' && saves === 13 && body.dataset.ftLayout === 'Haze' && body.dataset.ftComposer === 'Veil', 'Reset to defaults');
+    const timer = document.getElementById('messageTimerEnabled');
+    const prefs = document.querySelector('.ft-settings');
+    check(prefs.dataset.view === 'Index' && prefs.querySelector('#themes'), 'Default Index view');
+    prefs.querySelector('nav button:nth-child(2)').click();
+    timer.click();
+    const settingsBar = document.querySelector('.ft-setting-views');
+    check(settingsBar.matches('[role="group"][aria-label="Settings view"]'), 'Label the settings layout group');
+    const shelfChoice = settingsBar.querySelector('button:last-child');
+    check(shelfChoice.matches('.ft-choice[type="button"]') && shelfChoice.textContent === 'Shelf', 'Keep layout buttons out of form submission');
+    const savedPreferences = context.extensionSettings.fadetouched;
+    const savedGlass = savedPreferences.glass;
+    const savesBeforeShelf = saves;
+    shelfChoice.click();
+    check(saves === savesBeforeShelf + 1 && savedPreferences.settingsView === 'Shelf' && Array.isArray(savedPreferences.favorites), 'Save the settings view and favorites together');
+    check(context.extensionSettings.fadetouched === savedPreferences && savedPreferences.glass === savedGlass && savedPreferences.loreView === 'Ledger' && savedPreferences.unrelated, 'Preserve other preferences in place');
+    const findSetting = document.querySelector('#user-settings-block input[type=search]');
+    findSetting.value = 'timer';
+    findSetting.dispatchEvent(new Event('input'));
+    check(prefs.querySelectorAll('.ft-setting').length === 1 && prefs.contains(timer), 'Search across sections');
+    timer.closest('.ft-setting').querySelector('button').click();
+    findSetting.value = '';
+    findSetting.dispatchEvent(new Event('input'));
+    check(prefs.querySelector('.ft-favorites #messageTimerEnabled') === timer && timer.checked, 'Favorite the native control');
+    style.textContent = '';
+    events.theme();
+    check(timer.closest('#UI-Theme-Block') && !document.querySelector('.ft-settings'), 'Restore settings rows');
+    style.textContent = glass.custom_css;
+    events.theme();
+    check(document.querySelector('.ft-favorites #messageTimerEnabled') === timer && other.dataset.ftLore === 'Ledger', 'Restore independent Shelf and Ledger preferences');
+    const browser = document.querySelector('.extensions_block');
+    const late = document.getElementById('late-extension');
+    check(browser.dataset.ftExtensions === 'Index', 'Extensions default to Index independently');
+    late.innerHTML = '<div class="inline-drawer"><div class="inline-drawer-header inline-drawer-toggle"><b>Sample</b></div><div class="inline-drawer-content"><input type="checkbox"></div></div>'.repeat(2);
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    check(browser.querySelectorAll('.ft-ext-nav > div').length === 2, 'One entry for a late extension with multiple drawers');
+    const query = browser.querySelector('.ft-ext-tools input');
+    query.value = 'sample';
+    query.dispatchEvent(new Event('input'));
+    check(!late.classList.contains('ft-ext-hide') && browser.querySelector('#extensions_settings .ft-ext-hide'), 'Search both columns');
+    const nativeInput = late.querySelector('input');
+    nativeInput.click();
+    browser.querySelector('.ft-ext-nav > div:last-child .ft-ext-star').click();
+    browser.querySelector('.ft-ext-views button:last-child').click();
+    check(late.classList.contains('ft-ext-pinned') && nativeInput.checked && nativeInput === late.querySelector('input'), 'Keep starred native drawers intact');
+    style.textContent = '';
+    events.theme();
+    check(!browser.dataset.ftExtensions && !browser.querySelector('.ft-ext-star') && late.children.length === 2, 'Remove extension browser on theme change');
+    style.textContent = glass.custom_css;
+    events.theme();
+    check(browser.dataset.ftExtensions === 'Shelf' && late.classList.contains('ft-ext-pinned'), 'Restore extension view and stars');
+    const personas = document.getElementById('PersonaManagement');
+    const avatars = document.getElementById('user_avatar_block');
+    const description = document.getElementById('persona_description');
+    description.value = 'Draft';
+    check(personas.dataset.ftPersonas === 'Index' && !personas.querySelector('.ft-active-persona').hidden, 'Index starts with the selected portrait');
+    personas.querySelector('.ft-menu-header .ft-persona-options button:last-child').click();
+    personas.querySelector('[aria-label="Filter personas on this page"] button:last-child').click();
+    check(personas.dataset.ftPersonas === 'Gallery' && avatars.querySelector('.selected.ft-persona-filtered') && !avatars.querySelector('.locked_to_chat.ft-persona-filtered'), 'Gallery filters by native lock state');
+    check(avatars.classList.contains('gridView') && description.value === 'Draft' && description.isConnected, 'Keep grid preference and native draft');
+    avatars.replaceChildren(document.createElement('div'));
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    check(personas.querySelector('.ft-active-persona').hidden && personas.querySelector('[aria-label="Filter personas on this page"] button:first-child').getAttribute('aria-pressed') === 'true', 'Refresh on pagination');
+    style.textContent = '';
+    events.theme();
+    check(!personas.dataset.ftPersonas && !personas.querySelector('.ft-persona-options, .ft-active-persona'), 'Restore native persona manager');
+    style.textContent = glass.custom_css;
+    events.theme();
+    check(personas.dataset.ftPersonas === 'Gallery' && browser.dataset.ftExtensions === 'Shelf', 'Remember Gallery independently');
+    async function waitForGlass() {
+        const sheet = document.querySelector('link[href$="/glass.css"]');
+        // A queued load event can outlive the previous attachment of this link.
+        const deadline = performance.now() + 3000;
+        while (!sheet.sheet || [...sheet.sheet.cssRules].some(rule => rule instanceof CSSImportRule && !rule.styleSheet)) {
+            check(performance.now() < deadline, 'Glass stylesheets loaded');
+            await new Promise(requestAnimationFrame);
+        }
+    }
+    await waitForGlass();
+    const form = document.getElementById('form_create');
+    const advanced = document.getElementById('character_popup');
+    const personality = document.getElementById('personality_textarea');
+    const folds = form.querySelectorAll('.ft-fold-toggle');
+    check(folds.length === 4 && css('#description_textarea').display !== 'none' && css('#firstmessage_textarea').display === 'none', 'Fold initial sections');
+    folds[1].click();
+    folds[2].click();
+    check(css('#firstmessage_textarea').display !== 'none' && css('#personality_textarea').display !== 'none', 'Independent sections');
+    personality.value = 'Draft';
+    advanced.style.display = 'flex';
+    await Promise.resolve();
+    check(advanced.contains(personality) && new FormData(form).getAll('personality').join() === 'Draft', 'One native field in Advanced Definitions');
+    const choose = name => [...advanced.querySelectorAll('.ft-advanced-choice')].find(button => button.textContent === name).click();
+    const links = advanced.querySelectorAll('.ft-advanced-link');
+    check(advanced.dataset.ftAdvanced === 'Index' && links.length === 5, 'Advanced Definitions defaults to Index');
+    links[3].click();
+    check(personality.closest('section').hidden && !document.querySelector('#system_prompt_textarea').closest('section').hidden, 'Index selects prompt overrides');
+    choose('Spread');
+    check(advanced.querySelectorAll('section:not([hidden])').length === 5, 'Spread reveals every section');
+    choose('Classic');
+    check(personality.parentNode.parentNode === advanced && advanced.querySelectorAll(':scope > .inline-drawer').length === 2, 'Classic restores native order');
+    choose('Fold');
+    const groupButtons = advanced.querySelectorAll('.ft-advanced-toggle');
+    groupButtons[1].click();
+    check([...groupButtons].filter(button => button.getAttribute('aria-expanded') === 'true').length === 2, 'Fold opens independently');
+    check(new FormData(form).getAll('personality').join() === 'Draft', 'Layout changes preserve one draft');
+    advanced.style.display = 'none';
+    await Promise.resolve();
+    check(form.contains(personality) && personality.value === 'Draft' && form.querySelector('#char-management-dropdown'), 'Keep draft and More menu');
+    advanced.style.display = 'flex';
+    await Promise.resolve();
+    check(advanced.dataset.ftAdvanced === 'Fold' && advanced.querySelectorAll('.ft-advanced-options').length === 1, 'Remember layout on reopen');
+    let nativeClicks = 0;
+    views.addEventListener('click', () => nativeClicks++);
+    views.click();
+    check(columns() === 2 && views.classList.contains('fa-table-columns'), 'Roster has two columns');
+    views.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+    check(css('#rm_print_characters_block').display !== 'grid' && views.classList.contains('fa-list-ul'), 'List via keyboard');
+    views.click();
+    check(columns() === 4 && nativeClicks === 0, 'Wrap to Album without changing native settings');
+    views.click();
+    style.textContent = '';
+    events.theme();
+    views.click();
+    check(views.title === 'Grid' && nativeClicks === 1 && !body.classList.contains('charListGrid'), 'Restore original grid toggle');
+    check(advanced.contains(personality) && !document.querySelector('.ft-fold-toggle'), 'Restore native character editor');
+    check(!advanced.querySelector('.ft-advanced') && !advanced.dataset.ftAdvanced, 'Remove Advanced Definitions layout on theme change');
+    advanced.style.display = 'none';
+    const apiFixture = document.createElement('div');
+    apiFixture.className = 'drawer';
+    apiFixture.innerHTML = `<div class="drawer-toggle"></div><div id="rm_api_block" class="drawer-content openDrawer">
+        <h3 id="title_api">API</h3><div><div id="main-API-selector-block"><select id="main_api"><option value="openai">Chat</option></select></div>
+        <div id="openai_api"><h4>Source</h4><select id="chat_completion_source"><option value="openrouter">Router</option><option value="custom">Custom</option></select>
+        <form data-source="openrouter"><div><input id="sample-key"></div><div><select id="model_openrouter_select"><option>One</option><option>Two</option></select></div>
+        <div><select class="openrouter_providers" multiple></select></div></form>
+        <div data-source="custom"><input id="sample-url"></div><div id="prompt_post_processing_form"></div>
+        <div><div class="api_button menu_button" id="api_button_openai">Connect</div></div></div></div></div>`;
+    body.append(apiFixture);
+    const formattingFixture = document.createElement('div');
+    formattingFixture.className = 'drawer';
+    formattingFixture.innerHTML = `<div class="drawer-toggle"></div><div id="AdvancedFormatting" class="drawer-content openDrawer">
+        <div><h3>Advanced Formatting</h3></div>
+        <div class="spaceEvenly">
+            <div id="ContextSettings"><textarea id="context_story_string"></textarea><div><label><input id="trim_spaces" type="checkbox">Trim spaces</label></div></div>
+            <div id="InstructSettingsColumn" data-cc-null><div id="InstructSequencesColumn"></div></div>
+            <div id="SystemPromptColumn"><h4>System Prompt</h4><div id="SystemPromptBlock"></div>
+                <div><textarea id="custom_stopping_strings"></textarea></div><div><select id="tokenizer"></select></div>
+                <div><input type="checkbox" id="reasoning_auto_parse"></div><div><input id="start_reply_with"></div>
+            </div>
+        </div></div>`;
+    body.append(formattingFixture);
+    const presetFixture = document.createElement('div');
+    presetFixture.innerHTML = `<div id="openai_api-presets"></div>
+        <div id="range_block_openai">
+            <div><input id="openai_max_context" value="65536"><input id="openai_max_tokens" value="8192"></div>
+            <div><input id="temp_openai" value="1"><input id="top_p_openai" value="1"></div>
+            <div><textarea id="main_prompt_quick_edit_textarea"></textarea></div>
+            <div><input id="seed_openai" value="-1"></div>
+        </div>
+        <div id="openai_settings"><div id="extra-settings"></div><div></div></div>`;
+    presetFixture.querySelector('#openai_settings').lastElementChild.append(document.getElementById('completion_prompt_manager'));
+    const markerName = presetFixture.querySelector('.completion_prompt_manager_marker .completion_prompt_manager_prompt_name');
+    const decorated = '\u{1F319}  Simulation  ' + '\u2501'.repeat(11);
+    markerName.dataset.pmName = decorated;
+    markerName.innerHTML = '<span class="fa-solid fa-thumb-tack" title="Marker"></span><a class="prompt-manager-inspect-action"></a>';
+    const markerLink = markerName.lastElementChild;
+    markerLink.title = markerLink.textContent = decorated;
+    panel.append(presetFixture);
+    style.textContent = glass.custom_css;
+    events.theme();
+    await waitForGlass();
+    check(views.title.startsWith('Roster') && columns() === 2, 'Remember Roster after reactivation');
+    const [presetViews, presetSections] = presetFixture.querySelectorAll('.ft-preset-nav');
+    const temp = presetFixture.querySelector('#temp_openai');
+    const promptRows = presetFixture.querySelectorAll('li');
+    check(markerLink.textContent === 'Simulation' && markerLink.title === decorated && markerName.dataset.pmName === decorated, 'Simplify decorated marker display only');
+    check(getComputedStyle(markerName.firstElementChild).display === 'none' && getComputedStyle(markerName, '::after').borderTopWidth === '1px', 'One thin marker rule without a pin');
+    check(presetViews.firstChild.getAttribute('aria-pressed') === 'true' && temp.closest('[data-ft-preset-hidden]'), 'Presets default to Index and Response');
+    presetSections.children[1].click();
+    temp.value = '1.35';
+    check(!temp.closest('[data-ft-preset-hidden]') && !presetFixture.querySelector('#seed_openai').closest('[data-ft-preset-hidden]'), 'Sampling includes Seed');
+    presetSections.lastChild.click();
+    const promptSearch = presetFixture.querySelector('.ft-preset-filter input');
+    promptSearch.value = 'knowledge';
+    promptSearch.dispatchEvent(new Event('input'));
+    check(!promptRows[0].hasAttribute('data-ft-filtered') && promptRows[1].hasAttribute('data-ft-filtered'), 'Filter native prompts by name');
+    presetFixture.querySelector('.ft-preset-filter button').click();
+    check(promptRows[0].hasAttribute('data-ft-filtered'), 'Active excludes disabled prompts');
+    presetViews.lastChild.click();
+    check(context.extensionSettings.fadetouched.presetView === 'Fold' && temp.value === '1.35', 'Persist Fold without replacing controls');
+    presetFixture.querySelector('#openai_settings .ft-preset-fold').click();
+    check(!presetFixture.querySelector('#extra-settings').hasAttribute('data-ft-preset-hidden'), 'Reveal additional settings');
+    const formatting = document.getElementById('AdvancedFormatting');
+    const story = document.getElementById('context_story_string');
+    story.value = 'Draft template';
+    check(formatting.dataset.ftFormatting === 'Index' && formatting.querySelector('.ft-format-links [aria-pressed=true]').textContent === 'Reasoning', 'Formatting starts on Reasoning for chat');
+    const formatSearch = formatting.querySelector('.ft-format-nav input');
+    formatSearch.value = 'trim spaces';
+    formatSearch.dispatchEvent(new Event('input'));
+    check(formatting.querySelectorAll('.ft-format-links button:not([hidden])').length === 1, 'Search settings by label');
+    formatSearch.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+    formatting.querySelector('.ft-format-options button:last-child').click();
+    check(formatting.querySelectorAll('.ft-format-fold[aria-expanded=true]').length === 2, 'Fold keeps sections independently open');
+    formatting.classList.remove('openDrawer');
+    await Promise.resolve();
+    check(story.closest('#ContextSettings') && formatting.querySelector('#InstructSettingsColumn > #InstructSequencesColumn'), 'Restore nested native fields on close');
+    formatting.classList.add('openDrawer');
+    await Promise.resolve();
+    check(formatting.dataset.ftFormatting === 'Fold' && context.extensionSettings.fadetouched.formattingView === 'Fold' && story.value === 'Draft template', 'Retain formatting layout and draft');
+    const apiPanel = document.getElementById('rm_api_block');
+    const sampleModel = apiPanel.querySelector('#model_openrouter_select');
+    check(apiPanel.dataset.ftConnections === 'Fold' && apiPanel.querySelectorAll('.ft-api-fold').length === 4, 'Default connection folds');
+    const concealed = () => apiPanel.querySelector('#sample-key').closest('.ft-api-concealed');
+    check(concealed() && !sampleModel.closest('.ft-api-concealed'), 'Start with only Model open');
+    apiPanel.querySelector('.ft-api-fold').click();
+    check(!concealed(), 'Expand connection settings');
+    apiPanel.querySelector('.ft-api-options button:last-child').click();
+    const filterModels = apiPanel.querySelector('.ft-api-models input');
+    filterModels.value = 'two';
+    filterModels.dispatchEvent(new Event('input'));
+    let changes = 0;
+    sampleModel.onchange = () => changes++;
+    apiPanel.querySelector('.ft-api-models button').click();
+    check(sampleModel.value === 'Two' && changes === 1 && context.extensionSettings.fadetouched.connectionView === 'Index', 'Index selects through the native model field');
+    const providerSelect = apiPanel.querySelector('#chat_completion_source');
+    providerSelect.value = 'custom';
+    providerSelect.dispatchEvent(new Event('change', { bubbles: true }));
+    check(!apiPanel.querySelector('.ft-api-models') && !apiPanel.querySelector('#sample-url').closest('.ft-api-concealed'), 'Expose custom source settings');
+    const backgrounds = document.querySelector('#Backgrounds');
+    const layouts = backgrounds.querySelectorAll('.ft-bg-options button');
+    check(backgrounds.dataset.ftBackground === 'Album' && layouts.length === 3, 'Backgrounds default and layout count');
+    check(backgrounds.querySelectorAll('.ft-bg-category').length === 2, 'Album scene groups');
+    layouts[1].click();
+    check(backgrounds.querySelector('.ft-bg-caption b').textContent === 'Mountain', 'Focus caption');
+    let selected = false;
+    backgrounds.querySelector('[title="City"]').onclick = () => { selected = true; };
+    backgrounds.querySelector('.fa-chevron-right').click();
+    check(selected, 'Focus uses native selection');
+    layouts[2].click();
+    check(context.extensionSettings.fadetouched.backgroundView === 'Reel' && !backgrounds.querySelector('.ft-bg-category'), 'Reel persists and clears groups');
+    const welcome = document.createElement('div');
+    welcome.className = 'welcomePanel';
+    welcome.innerHTML = `<div class="welcomeHeaderTitle"></div><div class="welcomeShortcuts"></div>
+        <div class="welcomeRecent"><div class="recentChatList">
+            <div class="recentChat"><span class="chatName">First</span><small class="chatDate">Today</small></div>
+            <div class="recentChat"><span class="chatName">Second</span><small class="chatDate">Today</small></div>
+            <div class="recentChat hidden" style="visibility:hidden"><span class="chatName">Third</span><small class="chatDate">Yesterday</small></div>
+        </div></div>`;
+    const originalChats = [...welcome.querySelectorAll('.recentChat')];
+    let resumed = 0;
+    originalChats[1].onclick = () => resumed++;
+    document.getElementById('chat').prepend(welcome);
+    await Promise.resolve();
+    check(welcome.dataset.ftWelcome === 'Bookmark' && originalChats[0].classList.contains('ft-featured'), 'Bookmark default on welcome insertion');
+    for (const action of [welcome.querySelector('.ft-welcome-actions button'), apiPanel.querySelector('#api_button_openai')]) {
+        const primary = getComputedStyle(action);
+        check(primary.color === 'rgb(168, 222, 212)' && primary.borderTopStyle === 'solid' && primary.backgroundColor === 'rgba(0, 0, 0, 0)' && primary.textShadow === 'none', 'Outlined action: ' + action.textContent);
+    }
+    welcome.querySelector('.ft-welcome-actions button:last-child').click();
+    welcome.querySelector('.ft-welcome-actions button').click();
+    check(resumed === 1, 'Next changes the feature without opening a chat, then Resume opens it once');
+    const welcomeSearch = welcome.querySelector('.ft-welcome-filters input');
+    welcomeSearch.value = 'third';
+    welcomeSearch.dispatchEvent(new Event('input'));
+    check(getComputedStyle(originalChats[2]).visibility === 'visible' && originalChats[0].classList.contains('ft-excluded'), 'Search includes collapsed chats');
+    welcomeSearch.value = '';
+    welcomeSearch.dispatchEvent(new Event('input'));
+    welcome.querySelector('.ft-welcome-nav button:last-child').click();
+    check(context.extensionSettings.fadetouched.welcomeView === 'Journal' && welcome.querySelectorAll('.ft-welcome-section').length === 1, 'Journal groups visible dates and persists');
+    const historyPopup = document.querySelector('#select_chat_popup');
+    const historyList = document.querySelector('#select_chat_div');
+    function historyRow(title, time, count) {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'select_chat_block_wrapper';
+        wrapper.innerHTML = '<div class="select_chat_block"><small class="select_chat_block_filename"></small><small class="chat_messages_date"></small><small class="chat_messages_num"></small></div>';
+        wrapper.querySelector('.select_chat_block_filename').textContent = title;
+        wrapper.querySelector('.chat_messages_date').textContent = 'Dec 30, 2026 ' + time;
+        wrapper.querySelector('.chat_messages_num').textContent = count;
+        return wrapper;
+    }
+    const firstChat = historyRow('First', '6:22 PM', 3);
+    const otherChat = historyRow('Second', '4:00 PM', 7);
+    otherChat.firstChild.setAttribute('highlight', 'true');
+    let opened = 0;
+    firstChat.firstChild.onclick = () => opened++;
+    historyList.append(firstChat, otherChat);
+    await Promise.resolve();
+    check(historyPopup.dataset.ftHistory === 'Desk' && otherChat.classList.contains('ft-history-selected'), 'Desk defaults to current chat');
+    historyPopup.querySelector('.ft-history-index button').click();
+    check(!opened && firstChat.classList.contains('ft-history-selected'), 'Preview without opening');
+    firstChat.querySelector('.ft-history-open').click();
+    check(opened === 1, 'Delegate open to native row exactly once');
+    historyPopup.querySelector('.ft-history-tools button:last-child').click();
+    check(context.extensionSettings.fadetouched.historyView === 'Timeline' && historyList.querySelectorAll('[data-ft-day]').length === 1, 'Persist Timeline and group same-day chats');
+    const historySort = historyPopup.querySelector('select');
+    historySort.value = 'Most messages';
+    historySort.dispatchEvent(new Event('change'));
+    check(otherChat.style.getPropertyValue('--ft-history-order') === '0' && !historyList.querySelector('[data-ft-day]'), 'Order by message count');
+    historyList.replaceChildren(otherChat);
+    await Promise.resolve();
+    check(historyPopup.querySelectorAll('.ft-history-index button').length === 1 && otherChat.querySelectorAll('.ft-history-open').length === 1, 'Refresh on native search');
+    context.chat = [{ name: 'A', mes: 'Letter <nb>secret</nb>' }, { name: 'B', mes: 'a letter', is_user: true }];
+    const chatSearch = document.createElement('dialog');
+    chatSearch.className = 'avn-dialog';
+    chatSearch.innerHTML = '<div class="avn-scroll"><input type="search"><div class="avn-results"></div></div>';
+    body.append(chatSearch);
+    chatSearch.showModal();
+    const findPanel = document.querySelector('.ft-search');
+    check(findPanel?.dataset.view === 'Find' && !chatSearch.open, 'Default to Find');
+    const nextButton = findPanel.querySelector('[aria-label="Next match"]');
+    check(nextButton.type === 'button' && nextButton.title === 'Next match' && nextButton.querySelector('.fa-chevron-down'), 'Label the icon-only search control');
+    findPanel.querySelector('input').value = 'letter';
+    findPanel.querySelector('[role="group"] button:last-child').click();
+    check(context.extensionSettings.fadetouched.searchView === 'Index' && findPanel.querySelectorAll('mark').length === 2 && !findPanel.textContent.includes('secret'), 'Save Index and omit notebook content');
+    const position = findPanel.querySelector('small').firstChild;
+    const loadedMatch = document.createElement('div');
+    loadedMatch.className = 'mes';
+    loadedMatch.setAttribute('mesid', '0');
+    loadedMatch.innerHTML = '<div class="mes_text">Letter letter<button>letter</button></div>';
+    document.querySelector('#chat').append(loadedMatch);
+    edits.observe(position, { characterData: true });
+    findPanel.querySelector('[aria-label="Next match"]').click();
+    check(position.data === '2 / 2' && findPanel.querySelector('small').firstChild === position, 'Update match position in place');
+    check(edits.takeRecords().length === 1, 'Write loaded match position once');
+    edits.disconnect();
+    const originalRange = CSS.highlights?.get('ft-current')?.values().next().value;
+    findPanel.querySelector('[aria-label="Next match"]').click();
+    check(position.data === 'Not loaded', 'Report unavailable match');
+    if (CSS.highlights) {
+        const normal = () => CSS.highlights.get('ft-match');
+        const active = () => CSS.highlights.get('ft-current');
+        check(normal().size === 2 && normal().has(originalRange) && !active().size, 'Reuse ranges when leaving a loaded match');
+        const newer = loadedMatch.cloneNode(true);
+        newer.setAttribute('mesid', '1');
+        loadedMatch.after(newer);
+        const nextMatch = () => findPanel.querySelector('[aria-label="Next match"]').click();
+        nextMatch();
+        check(active().size === 2 && normal().size === 2, 'Include newly rendered messages');
+        const retained = [...active()];
+        await new Promise(requestAnimationFrame);
+        nextMatch();
+        check(retained.every(range => normal().has(range)) && active().size === 2, 'Move existing ranges between highlight styles');
+        loadedMatch.firstChild.firstChild.data = 'letter';
+        nextMatch();
+        check(active().size === 1 && !active().has(retained[0]), 'Refresh edited text before navigation');
+        newer.remove();
+        nextMatch();
+        check(!active().size && normal().size === 1, 'Drop detached ranges');
+    }
+    const speaker = findPanel.querySelector('select');
+    speaker.selectedIndex = 2;
+    speaker.dispatchEvent(new Event('change'));
+    check(findPanel.querySelectorAll('mark').length === 1 && findPanel.querySelector('strong').textContent.includes('#1'), 'Filter search by player');
+    if (CSS.highlights) check(!CSS.highlights.get('ft-match').size, 'Exclude filtered messages from highlights');
+    loadedMatch.remove();
+    const recentMatch = loadedMatch.cloneNode(true);
+    recentMatch.setAttribute('mesid', '1');
+    const showOlder = document.createElement('button');
+    showOlder.id = 'show_more_messages';
+    showOlder.onclick = () => recentMatch.before(loadedMatch);
+    document.querySelector('#chat').append(showOlder, recentMatch);
+    speaker.selectedIndex = 0;
+    speaker.dispatchEvent(new Event('change'));
+    findPanel.querySelector('.ft-search-list button:last-child').click();
+    check(position.data === 'Loading…', 'Request older search result');
+    await new Promise(requestAnimationFrame);
+    check(position.data === '2 / 2' && loadedMatch.classList.contains('ft-search-current'), 'Select older result after rendering');
+    if (CSS.highlights) {
+        const currentText = () => CSS.highlights.get('ft-current').values().next().value.toString();
+        check(currentText() === 'letter', 'Highlight newly loaded result');
+        const query = findPanel.querySelector('input');
+        query.value = 'ett';
+        query.dispatchEvent(new Event('input'));
+        query.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+        check(currentText() === 'ett', 'Rebuild ranges for a new query');
+    }
+    showOlder.remove();
+    recentMatch.remove();
+    loadedMatch.remove();
+    style.textContent = '';
+    events.theme();
+    check(!findPanel.isConnected && !body.classList.contains('ft-search-side'), 'Restore chat after search');
+    check(!CSS.highlights?.has('ft-current') && !CSS.highlights?.has('ft-match'), 'Release search highlights on teardown');
+    check(!historyPopup.dataset.ftHistory && !historyPopup.querySelector('.ft-history-open,.ft-history-index,.ft-history-tools') && historyList.firstChild === otherChat, 'Restore native chat history');
+    check(!welcome.dataset.ftWelcome && !welcome.querySelector('.ft-welcome-nav,.ft-welcome-section,.ft-featured,.ft-match') && originalChats.every((row, i) => welcome.querySelectorAll('.recentChat')[i] === row), 'Restore native welcome rows in order');
+    check(!backgrounds.querySelector('.ft-bg-options,.ft-bg-stage,[data-ft-scene]') && !backgrounds.dataset.ftBackground, 'Backgrounds teardown');
+    check(!presetFixture.querySelector('.ft-preset-nav,.ft-preset-fold,.ft-preset-filter,[data-ft-preset-hidden],[data-ft-filtered]') && presetFixture.querySelector('#range_block_openai').lastElementChild.contains(document.getElementById('seed_openai')), 'Restore native presets and seed order');
+    check(!apiPanel.querySelector('.ft-api-options,.ft-api-fold,.ft-api-concealed') && !apiPanel.dataset.ftConnections, 'Connections teardown');
+    check(!formatting.querySelector('.ft-format-work,.ft-format-options') && formatting.querySelector('.spaceEvenly #context_story_string') === story, 'Formatting teardown');
+    check(markerLink.textContent === decorated && !markerLink.hasAttribute('data-ft-heading'), 'Restore original marker label');
+    check(!body.classList.contains('ft-glass') && !document.querySelector('#ft-glass-settings'), 'Final teardown');
+    check(css('.stwii--trigger').top === '480px', 'Restore original WorldInfoInfo coordinates');
+    output.value = 'Fadetouched browser checks passed';
+} catch (error) {
+    output.value = error.message;
+    throw error;
+}
+</script>
+</html>
