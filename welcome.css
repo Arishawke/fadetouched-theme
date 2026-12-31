@@ -1,0 +1,224 @@
+body.ft-glass #chat > .welcomePanel[data-ft-welcome] {
+    --welcome-muted: #bdcfcc;
+    flex: none;
+    container-type: inline-size;
+    background: rgb(9 25 26 / var(--ft-menus, 86%));
+    border: 1px solid var(--ft-divider);
+    border-radius: 10px;
+    padding: clamp(12px, 1.25vw, 30px);
+    margin: 6px 0 16px;
+    gap: 14px;
+    [hidden], .ft-excluded { display: none !important; }
+    .welcomeHeaderTitle, .welcomeHeader { flex-wrap: wrap; gap: 8px; }
+    .welcomeHeaderLogo { width: 22px; height: 22px; margin-left: auto; }
+    .welcomeHeaderVersionDisplay { font-size: .76em; color: var(--welcome-muted); flex: none; }
+    .welcomeHeaderTitle { border-bottom: 1px solid var(--ft-divider); padding-bottom: 8px; }
+    .recentChatsTitle { font-size: 1.2em; }
+    .welcomeShortcuts { gap: 7px; }
+    .welcomeShortcuts :is(a, button) { font-size: .82em; }
+    .ft-welcome-nav, .ft-welcome-filters, .ft-welcome-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+        font-size: .88em;
+    }
+    :is(.ft-welcome-nav, .ft-welcome-filters, .ft-welcome-actions) button,
+    .ft-welcome-characters, .ft-welcome-assistant, .ft-welcome-empty {
+        font-family: inherit;
+        font-size: inherit;
+        color: var(--welcome-muted);
+        padding: 8px 10px;
+        border: 0;
+        background: transparent;
+        border-radius: 5px;
+        cursor: pointer;
+        &:hover { background: #a8ded415; color: white; }
+        &[aria-pressed=true] { color: var(--customThemeColor); background: #a8ded41c; }
+        &:focus-visible { outline: 2px solid var(--customThemeColor); }
+    }
+    .ft-welcome-assistant[aria-expanded=true] { color: var(--customThemeColor); }
+    &.recentHidden .ft-welcome-assistant, &:not(:has(.recentChat)) .ft-welcome-assistant { display: none; }
+    .ft-welcome-nav button[aria-pressed=true] {
+        background: transparent;
+        box-shadow: 0 2px var(--customThemeColor);
+        border-radius: 0;
+    }
+    .ft-welcome-filters input {
+        margin: 0;
+        padding: 10px 12px;
+        flex: 1;
+        min-width: 0;
+        font-size: 1em;
+        border: 1px solid var(--ft-divider);
+        background: #081a1c88;
+        &::placeholder { color: #adbfbe; }
+    }
+    .ft-welcome-filters .fa-thumbtack { margin-right: 7px; font-size: .85em; }
+    .ft-welcome-section {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        color: var(--customThemeColor2);
+        font-size: .95em;
+        margin: 12px 0 0;
+        &::after { content: ''; height: 1px; flex: 1; background: var(--ft-divider); }
+    }
+    .recentChatList { min-width: 0; }
+    .recentChatList .recentChat {
+        --cover: 72px;
+        display: grid;
+        grid-template-columns: var(--cover) minmax(0, 1fr) auto;
+        grid-template-areas: "art name tools" "art excerpt excerpt" "art date stats";
+        align-items: center;
+        gap: 4px 16px;
+        padding: 14px 6px;
+        border: 0;
+        border-bottom: 1px solid #a8ded420;
+        border-radius: 0;
+        &:hover { background: #a8ded40b; }
+        &.hidden:not(.ft-match), .recentChatPinned { display: none; }
+        &.ft-match { display: grid !important; visibility: visible !important; }
+        .recentChatInfo, .chatNameContainer, .chatMessageContainer { display: contents; }
+        .chatActions { grid-area: tools; justify-self: end; }
+        .chatActions button { background: transparent; color: var(--welcome-muted); }
+        .chatActions button:hover, .chatActions .pinChat.active { background: #a8ded419; color: var(--customThemeColor); }
+        .chatActions .deleteChat:hover { color: #ffb5a7; }
+        .chatDate { grid-area: date; }
+        .chatStats { grid-area: stats; }
+        .chatStats, .chatDate { color: var(--welcome-muted); font-size: .82rem; }
+        .chatStats small { font-size: inherit; }
+        .chatName {
+            grid-area: name;
+            color: var(--customThemeColor2);
+            font-size: .9em;
+            min-width: 0;
+            .characterName { color: var(--customThemeColor); font-size: 1.1em; }
+        }
+        .chatMessage {
+            grid-area: excerpt;
+            font-size: .92em;
+            line-height: 1.45;
+            overflow-wrap: anywhere;
+        }
+        > :is(.avatar, .avatar_collage) {
+            grid-area: art;
+            width: var(--cover);
+            height: calc(var(--cover) * 1.45);
+            border-radius: 6px;
+            overflow: hidden;
+            border: 1px solid var(--ft-divider);
+        }
+        > .avatar:not(.avatar_collage) > img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: inherit;
+        }
+    }
+    &[data-ft-welcome=Journal] .recentChat {
+        --cover: 54px;
+        grid-template-areas: "art name tools" "art excerpt stats";
+        .chatDate { display: none; }
+        > :is(.avatar, .avatar_collage) { height: var(--cover); border-radius: 50%; }
+    }
+    .recentChatList .ft-featured {
+        --cover: clamp(180px, 24cqw, 285px);
+        grid-template-columns: var(--cover) minmax(0, 1fr) auto;
+        grid-template-areas: "art caption tools" "art name name" "art excerpt excerpt" "art date stats" "art actions actions";
+        gap: 10px clamp(14px, 2cqw, 32px);
+        border: 1px solid var(--ft-divider);
+        border-radius: 10px;
+        background: linear-gradient(110deg, #19283280, #061b1d87);
+        overflow: hidden;
+        margin: 6px 0;
+        padding: 0 clamp(14px, 2cqw, 32px) 0 0;
+        > :is(.avatar, .avatar_collage) {
+            height: 100%;
+            min-height: calc(var(--cover) * 1.45);
+            border: 0;
+            border-radius: 0;
+            position: relative;
+        }
+        > .avatar:not(.avatar_collage) > img { position: absolute; inset: 0; }
+        .ft-welcome-caption {
+            grid-area: caption;
+            color: var(--welcome-muted);
+            letter-spacing: .09em;
+            text-transform: uppercase;
+            font-size: .68em;
+        }
+        .ft-welcome-caption, .chatActions { margin-top: 16px; }
+        .chatName {
+            white-space: normal;
+            overflow-wrap: anywhere;
+            .characterName {
+                font: 500 clamp(27px, 3.4cqw, 48px)/1.12 Georgia, serif;
+                display: block;
+                margin-bottom: 8px;
+            }
+            .characterName + span { display: none; }
+            .characterName ~ span:last-child { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        }
+        .chatMessage { font-size: 1em; -webkit-line-clamp: 4; }
+        .ft-welcome-actions {
+            grid-area: actions;
+            margin-bottom: 18px;
+            button:first-child {
+                margin-right: auto;
+                font-weight: 600;
+                padding: 10px 16px;
+            }
+        }
+    }
+    @container (max-width: 800px) {
+        .welcomeHeaderVersionDisplay, .welcomeHeaderLogo, .welcomeShortcuts a span { display: none; }
+        .ft-welcome-nav { margin-right: auto; }
+        .welcomeHeader { justify-content: flex-start; }
+        .welcomeShortcuts { justify-content: flex-start; }
+    }
+    @container (max-width: 570px) {
+        .welcomeShortcuts { gap: 2px; }
+        .welcomeShortcuts :is(button, a) { padding: 6px; font-size: .75em; }
+        .ft-welcome-nav, .ft-welcome-filters { gap: 2px; font-size: .78em; }
+        .ft-welcome-nav button, .ft-welcome-filters button { padding-inline: 6px; }
+        .recentChatList .recentChat:not(.ft-featured) {
+            --cover: 50px;
+            grid-template-areas: "art name name" "art excerpt excerpt" "date date tools";
+            gap: 6px 10px;
+            .chatStats { display: none; }
+            .chatName { white-space: normal; overflow-wrap: anywhere; }
+            .characterName { display: block; }
+            .characterName + span { display: none; }
+            .characterName ~ span:last-child { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        }
+        .recentChatList .ft-featured {
+            grid-template-columns: 1fr auto;
+            grid-template-areas: "art art" "caption tools" "name name" "excerpt excerpt" "date stats" "actions actions";
+            padding: 0 12px;
+            > :is(.avatar, .avatar_collage) {
+                width: calc(100% + 24px);
+                margin: 0 -12px;
+                height: 155px;
+                min-height: 0;
+                img { object-position: center 38%; }
+            }
+            .ft-welcome-caption, .chatActions { margin-top: 0; }
+            .chatMessage { font-size: .9em; }
+        }
+    }
+}
+
+body.ft-glass:not(.no-blur) #chat > .welcomePanel[data-ft-welcome] {
+    backdrop-filter: blur(var(--ft-blur, 8px));
+}
+body.ft-glass #chat > .welcomePanel[data-ft-welcome]:has(.recentChat):not(.recentHidden, .ft-show-assistant)
+    ~ .mes[type="assistant_message"]:not(:has(~ .mes[is_user="true"])) {
+    display: none !important;
+}
+body.ft-glass #chat:not(:has(> .mes[type="assistant_message"])) .ft-welcome-assistant {
+    display: none;
+}
+body.ft-glass #chat > .welcomePanel[data-ft-welcome] ~ .mes[type="assistant_message"] .avatar img {
+    object-fit: contain;
+}

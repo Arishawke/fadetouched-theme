@@ -1,0 +1,125 @@
+body.ft-glass dialog.popup[data-ft-popup] {
+    --dialog-tint: 12 30 31;
+    --dialog-opacity: clamp(82%, var(--ft-menus, 86%), 100%);
+    --dialog-line: rgb(179 218 211 / 18%);
+    background: rgb(var(--dialog-tint) / var(--dialog-opacity));
+    color: #e6efed;
+    border: 1px solid rgb(168 222 212 / 24%);
+    border-radius: 12px;
+    box-shadow: 0 20px 70px #0005;
+    text-align: start;
+    padding: clamp(16px, 2vw, 30px);
+    max-height: calc(100dvh - 2em);
+    min-height: 0;
+    &:not(.wide_dialogue_popup, .wider_dialogue_popup) { width: min(570px, 94vw); }
+    &::backdrop {
+        background: rgb(4 21 24 / 36%);
+        backdrop-filter: blur(var(--ft-blur, 8px)) !important;
+    }
+    > .popup-body {
+        gap: 16px;
+        max-height: calc(100dvh - 2em - 64px);
+        overflow-y: auto;
+        @media (max-height: 500px) {
+            > .popup-content, > .popup-controls { flex-shrink: 0; }
+            > .popup-input { max-height: 30dvh; }
+        }
+        > .popup-content {
+            padding: 0;
+            margin: 0;
+            overflow-wrap: anywhere;
+            > :is(h2,h3,h4):first-child {
+                margin: 0 0 12px;
+                padding-bottom: 12px;
+                border-bottom: 1px solid var(--dialog-line);
+                text-align: inherit;
+                text-shadow: none;
+                font-size: 1.18em;
+                line-height: 1.32;
+            }
+            > :last-child { margin-bottom: 0; }
+            > p { line-height: 1.5; color: #c0d1cd; }
+        }
+        > .popup-input {
+            margin: 0;
+            width: 100%;
+            min-height: 44px;
+            padding: 10px 12px;
+            background: #0209093d !important;
+            border: 1px solid #a8ded448 !important;
+            border-radius: 6px;
+            color: #edf5f2;
+            line-height: 1.5;
+            text-shadow: none;
+            &:focus { border-color: var(--customThemeColor) !important; }
+        }
+        > .popup-inputs label { justify-content: flex-start; }
+        > .popup-inputs label span { opacity: 1; }
+        > .popup-controls {
+            align-self: stretch;
+            margin: 0;
+            gap: 8px;
+            justify-content: flex-end;
+            > .menu_button {
+                font-size: .9em;
+                letter-spacing: normal;
+                border: 1px solid transparent !important;
+                border-radius: 6px;
+                padding: 9px 16px;
+                margin: 0;
+                filter: none;
+                box-shadow: none !important;
+                text-shadow: none;
+                background: transparent !important;
+                color: #c4d5d2;
+                max-width: 100%;
+                white-space: normal;
+                overflow-wrap: anywhere;
+                transition: var(--ft-transition, background-color 140ms ease);
+                &:is(.popup-button-ok,.menu_button_default) {
+                    color: var(--customThemeColor);
+                    border-color: #a8ded490 !important;
+                }
+                &.popup-button-ok:is([data-i18n="Delete" i], .danger) {
+                    color: #f3b4ad;
+                    border-color: #f3b4ad94 !important;
+                }
+                &:not(.disabled):hover { background: #a8ded41f !important; }
+                &:focus-visible { outline: 2px solid var(--customThemeColor); outline-offset: -2px; }
+            }
+        }
+    }
+
+    &[data-ft-popup="Letter"] {
+        --dialog-tint: 22 27 41;
+        border-color: #d8c9ec40;
+        text-align: center;
+        &::backdrop { background: rgb(13 16 27 / 45%); }
+        > .popup-body > .popup-content {
+            line-height: 1.5;
+            &::before {
+                content: "";
+                display: block;
+                width: 20px;
+                height: 20px;
+                margin: 0 auto 12px;
+                background: var(--customThemeColor2);
+                mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 5h18v14H3zM3 6l9 7 9-7'/%3E%3C/svg%3E") center / contain no-repeat;
+            }
+            > :is(h2,h3,h4):first-child, &:not(:has(*)) {
+                font: 400 1.45em/1.28 Georgia, serif;
+                color: #e3d5f3;
+                letter-spacing: normal;
+                padding: 0;
+                border: 0;
+                text-shadow: none;
+            }
+        }
+        > .popup-body > .popup-controls { justify-content: center; }
+    }
+}
+
+body.ft-glass.no-blur dialog.popup[data-ft-popup] {
+    --dialog-opacity: 100%;
+    &::backdrop { backdrop-filter: none !important; }
+}

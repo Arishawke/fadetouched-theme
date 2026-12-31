@@ -1,0 +1,199 @@
+body.ft-glass #shadow_select_chat_popup:has([data-ft-history]) {
+    background: rgb(2 12 14 / 36%);
+}
+
+#select_chat_popup[data-ft-history] {
+    --history-line: rgb(190 219 211 / 21%);
+    --history-muted: #b7cbc7;
+    display: grid;
+    grid-template-rows: auto auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    width: min(94vw, 1280px, max(var(--sheldWidth), 940px));
+    max-width: 96vw;
+    height: min(79dvh, 910px);
+    padding: clamp(12px, 1.5vw, 28px);
+    background: rgb(11 28 29 / var(--ft-menus, 86%));
+    border: 1px solid var(--history-line);
+    color: #e5eeeb;
+    line-height: 1.4;
+
+    & > [name="selectChatPopupHeader"], .ft-history-tools {
+        grid-column: 1 / -1;
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    #selectChatPopupHeaderText {
+        overflow-wrap: anywhere;
+        text-align: left;
+        margin-right: auto;
+    }
+
+    #select_chat_search {
+        min-width: min(100%, 170px);
+        max-width: 360px;
+    }
+
+    .ft-history-tools {
+        border-bottom: 1px solid var(--history-line);
+        padding-bottom: 10px;
+    }
+
+    .ft-history-tools select {
+        width: auto;
+        margin: 0 0 0 auto;
+    }
+
+    button {
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        border: 0;
+        border-radius: 5px;
+        padding: 8px 12px;
+        cursor: pointer;
+    }
+
+    button:hover, .select_chat_block:hover { background: rgb(180 224 214 / 8%); }
+    button:focus-visible { outline: 2px solid var(--customThemeColor); outline-offset: -2px; }
+    button[aria-pressed="true"], .ft-history-open {
+        color: var(--customThemeColor);
+        background: rgb(168 222 212 / 13%);
+    }
+
+    .ft-history-index, .ft-history-empty[hidden] { display: none; }
+    .ft-history-empty { z-index: 1; pointer-events: none; grid-column: 1 / -1; grid-row: 3; text-align: center; }
+    #select_chat_div, .ft-history-index {
+        grid-row: 3;
+        grid-column: 1 / -1;
+        height: 100%;
+        min-height: 0;
+        overflow-y: auto;
+        padding-right: 6px;
+    }
+
+    #select_chat_div { display: flex; flex-direction: column; }
+    .select_chat_block_wrapper {
+        flex: none;
+        display: block;
+        order: var(--ft-history-order);
+    }
+
+    .select_chat_block {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 14px;
+        margin: 0;
+        border: 0;
+        border-radius: 0;
+        border-bottom: 1px solid var(--history-line);
+        transition: none;
+    }
+
+    #select_chat_name_wrapper { gap: 10px; }
+    #select_chat_name_wrapper > div { min-width: 0; }
+    #select_chat_name_wrapper > div:first-child { flex: 1 1 230px; flex-wrap: nowrap; }
+    .select_chat_block_filename_item, small { opacity: 1; color: var(--history-muted); font-size: .84em; }
+    .select_chat_block_filename {
+        font-size: 1em;
+        color: inherit;
+        overflow-wrap: anywhere;
+        font-weight: 600;
+    }
+
+    .select_chat_block[highlight] .select_chat_block_filename { color: var(--customThemeColor); }
+    .select_chat_actions { align-items: center; }
+    :is(.select_chat_actions > div, .renameChatButton) { opacity: .8; }
+    .select_chat_block_mes { overflow-wrap: anywhere; font-size: .95em; }
+    .ft-history-open { align-self: flex-start; }
+
+    &[data-ft-history="Timeline"] {
+        [data-ft-day]::before {
+            content: attr(data-ft-day);
+            display: block;
+            color: var(--customThemeColor2);
+            font-weight: 600;
+            padding: 16px 0 4px;
+        }
+        .ft-history-open:not(:focus-visible) {
+            position: absolute;
+            clip-path: inset(50%);
+            width: 1px;
+            height: 1px;
+            padding: 0;
+        }
+    }
+
+    &[data-ft-history="Desk"] {
+        grid-template-columns: minmax(0, 38fr) minmax(0, 62fr);
+        #select_chat_div {
+            grid-column: 2;
+            padding: clamp(12px, 1.6vw, 26px);
+            background: rgb(3 15 18 / 36%);
+            border-radius: 7px;
+        }
+
+        .ft-history-index {
+            display: block;
+            position: relative;
+            grid-column: 1;
+        }
+
+        .ft-history-index button {
+            display: grid;
+            width: 100%;
+            text-align: left;
+            gap: 4px;
+            padding: 14px;
+            overflow-wrap: anywhere;
+            border-bottom: 1px solid var(--history-line);
+        }
+
+        .select_chat_block_wrapper:not(.ft-history-selected) { display: none; }
+        .select_chat_block { border: 0; background: transparent; padding: 0; gap: 22px; }
+        #select_chat_name_wrapper > div { flex: 1 1 100%; justify-content: space-between; }
+        .select_chat_block_filename { font-size: 1.22em; }
+        .select_chat_block_mes {
+            display: block;
+            white-space: pre-wrap;
+            border-top: 1px solid var(--history-line);
+            padding-top: 18px;
+            line-height: 1.6;
+            font-size: 1em;
+        }
+    }
+}
+
+body.no-blur #select_chat_popup[data-ft-history] { background: #0b1c1d; }
+
+@media (max-height: 540px) {
+    #select_chat_popup[data-ft-history] {
+        overflow-y: auto;
+        grid-template-rows: auto auto minmax(180px, 1fr);
+    }
+}
+
+@media (max-width: 760px) {
+    #select_chat_popup[data-ft-history] {
+        gap: 8px;
+        height: 94dvh;
+        font-size: 16px;
+        #selectChatPopupHeaderText { flex: 1 1 70%; }
+        #selectChatPopupHeaderText, #select_chat_cross { order: -1; }
+        #select_chat_search { max-width: none; }
+        .ft-history-tools button { padding: 7px; }
+        .ft-history-tools small { display: none; }
+        .ft-history-tools select { max-width: 45%; }
+        &[data-ft-history="Desk"] {
+            grid-template-columns: minmax(0, 1fr);
+            grid-template-rows: auto auto minmax(110px, 2fr) minmax(150px, 3fr);
+            overflow-y: auto;
+            #select_chat_div { grid-column: 1; grid-row: 4; }
+            .ft-history-index button { padding: 8px; }
+        }
+    }
+}

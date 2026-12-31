@@ -1,0 +1,133 @@
+/* Chapters uses the original actions and separators, including late extension items. */
+body.ft-glass :is(#options, #extensionsMenu, #gg_tools_menu, #pg_tools_menu) {
+    --chapter-width: min(295px, 100vw - 16px);
+    z-index: 29999;
+    box-sizing: border-box;
+    width: var(--chapter-width);
+    max-height: calc(100dvh - var(--topBarBlockSize, 50px) - 140px);
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 6px 12px 10px;
+    border: 1px solid #b0ded33d;
+    border-radius: 10px;
+    background: rgb(12 30 30 / max(86%, var(--ft-menus, 86%)));
+    backdrop-filter: blur(calc(var(--ft-blur, 8px) * 2));
+    box-shadow: 0 10px 36px #0005;
+    font-size: max(16px, var(--mainFontSize) * .86);
+    line-height: 1.36;
+    scrollbar-width: thin;
+
+    > .options-content {
+        padding: 0;
+        max-height: none;
+        overflow: visible;
+        flex: none;
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+        font-size: inherit;
+    }
+
+    > .options-content > a, > a.interactable,
+    &#extensionsMenu > div:not(.extension_container), > .extension_container > div {
+        box-sizing: border-box;
+        min-height: 34px;
+        padding: 6px 10px;
+        gap: 13px;
+        align-items: center;
+        border-radius: 5px;
+        font: inherit;
+        text-shadow: none;
+        color: #e2ece9;
+        opacity: 1;
+        overflow-wrap: anywhere;
+        transition: var(--ft-transition, background-color .12s ease);
+
+        > :is(i, .extensionsMenuExtensionButton) {
+            flex: none;
+            width: 19px;
+            font-size: .9em;
+            color: #a8d6ce;
+            text-align: center;
+        }
+        &:is(:hover, :focus-visible) { background: #a8ded41c; color: white; }
+        &:focus-visible { outline: 1px solid var(--customThemeColor); }
+        &:is(#option_delete_mes, :has(> [data-i18n="Flush Guides"], > [data-i18n="Clear Input"])) {
+            &, > i { color: #efb9af; }
+        }
+        &:is([aria-disabled="true"], .disabled) { opacity: .55; }
+        @media (pointer: coarse), (max-width: 760px) { min-height: 44px; }
+    }
+    > a.interactable:not(.displayNone, [hidden]) { display: flex; }
+    > hr, > .options-content > hr {
+        margin: 0;
+        padding: 0;
+        height: auto;
+        background: none !important;
+        border: 0;
+        opacity: 1;
+        overflow: visible;
+    }
+    &::before, &#extensionsMenu::after, > hr::before, > .options-content > hr::before {
+        display: block;
+        flex: none;
+        margin: 9px 9px 4px;
+        overflow: hidden;
+        white-space: nowrap;
+        text-align: left;
+        font-size: .9em;
+        font-weight: 600;
+        color: var(--customThemeColor2);
+        text-shadow: none;
+        text-decoration: none;
+        background: linear-gradient(#bad7d533, #bad7d533) right center / calc(100% - var(--label-space, 5em)) 1px no-repeat;
+    }
+    &::before { content: var(--first-heading); }
+    > hr:first-of-type::before, > .options-content > hr:first-of-type::before { content: var(--second-heading); }
+    > hr:nth-of-type(2)::before, > .options-content > hr:nth-of-type(2)::before { content: var(--third-heading); }
+}
+
+body.ft-glass #options {
+    --first-heading: "Context";
+    --second-heading: "Conversations";
+    --third-heading: "Messages";
+    hr:first-of-type { --label-space: 8em; }
+    hr:nth-of-type(2) { --label-space: 5.8em; }
+}
+body.ft-glass #gg_tools_menu {
+    --first-heading: "Sending";
+    --second-heading: "History";
+    --third-heading: "Writing";
+}
+body.ft-glass #pg_tools_menu {
+    --first-heading: "Add a guide";
+    --second-heading: "Manage";
+    &::before { --label-space: 6.5em; }
+}
+body.ft-glass #extensionsMenu {
+    --first-heading: "Chat tools";
+    &::before { --label-space: 6em; }
+    flex-direction: column;
+    > div { flex: none; }
+    > div:is(#sd_gen, :has(#sd_gen, .fa-image, .fa-language, .fa-volume-high, .fa-volume-up)) { order: 2; }
+    &:has(> #sd_gen:not(.displayNone, [hidden], [style*="display: none"]), > div:not(.displayNone, [hidden], [style*="display: none"]) :is(#sd_gen, .fa-image, .fa-language, .fa-volume-high, .fa-volume-up))::after {
+        content: "Media";
+        order: 1;
+    }
+}
+body.ft-glass.no-blur :is(#options, #extensionsMenu, #gg_tools_menu, #pg_tools_menu) {
+    background: #0c1e1e;
+    backdrop-filter: none;
+}
+
+/* Keep the whole composer accessible. Older browsers retain native positioning. */
+@supports (bottom: anchor(top)) {
+    body.ft-glass #send_form { anchor-name: --ft-composer; }
+    body.ft-glass:has(#send_form) :is(#options, #extensionsMenu, #gg_tools_menu, #pg_tools_menu) {
+        position: fixed !important;
+        position-anchor: --ft-composer;
+        inset: auto auto calc(anchor(top) + 8px) clamp(8px, anchor(left), 100vw - var(--chapter-width) - 8px) !important;
+        transform: none !important;
+        max-height: calc(100dvh - anchor-size(height, 120px) - var(--topBarBlockSize, 50px) - 32px);
+    }
+}

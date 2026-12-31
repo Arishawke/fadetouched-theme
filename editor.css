@@ -1,0 +1,88 @@
+/* Seam keeps the original textarea and edit actions in place. */
+body.ft-glass #chat > .mes > .mes_block {
+    .ch_name .mes_edit_buttons {
+        filter: none;
+        padding: 0;
+        gap: 2px;
+        margin-left: auto;
+        max-width: 100%;
+        flex-wrap: wrap;
+        align-items: center;
+        .menu_button:has(> .ft-edit-icon) {
+            width: 30px;
+            height: 30px;
+            @media (max-width: 700px), (pointer: coarse) {
+                width: 40px;
+                height: 40px;
+            }
+            margin: 0;
+            padding: 0;
+            color: #c2d2d0;
+            background: transparent !important;
+            border: none;
+            box-shadow: none;
+            text-shadow: none;
+            filter: none;
+            opacity: 1;
+            &::before { content: none; }
+            &.mes_edit_done { color: var(--customThemeColor); }
+            &.disabled { opacity: .32; }
+            &:not(.disabled):is(:hover, :focus-visible) { color: white; background: #a8ded41a !important; }
+            &.mes_edit_delete:not(.disabled):hover { color: #f3b4ad; }
+            &:focus-visible { outline: 1px solid var(--customThemeColor); }
+        }
+        .ft-edit-icon {
+            width: 18px;
+            height: 18px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.7;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            pointer-events: none;
+        }
+    }
+
+    .ft-edit-nav {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 5px;
+        margin-bottom: 12px;
+        font-size: .82em;
+        color: #bbcdca;
+        button {
+            color: inherit;
+            font: inherit;
+            text-shadow: none;
+            background: transparent;
+            border: none;
+            border-radius: 5px;
+            padding: 6px 10px;
+            cursor: pointer;
+            &:hover { color: white; }
+            &[aria-pressed=true] { color: var(--customThemeColor); background: #a8ded414; }
+            &:focus-visible { outline: 1px solid var(--customThemeColor); }
+        }
+        small { margin-left: auto; font-size: .92em; text-shadow: none; }
+    }
+
+    .mes_text > .ft-edit-concealed, .ft-edit-preview[hidden] { display: none !important; }
+    .ft-edit-preview { overflow-wrap: anywhere; }
+    .mes_text > textarea.edit_textarea {
+        width: 100%;
+        min-height: 5em;
+        padding: 2px 0;
+        margin: 0;
+        font: inherit;
+        line-height: 1.55;
+        color: inherit;
+        caret-color: var(--customThemeColor);
+        background: transparent;
+        border: none;
+        box-shadow: none;
+        text-shadow: none;
+        resize: vertical;
+        &:focus-visible { outline: 1px solid #a8ded455; outline-offset: 4px; }
+    }
+}

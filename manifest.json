@@ -1,0 +1,11 @@
+{
+  "display_name": "Fadetouched",
+  "loading_order": 100,
+  "requires": [],
+  "optional": [],
+  "js": "index.js",
+  "author": "Arishawke",
+  "version": "0.3.43",
+  "auto_update": false,
+  "license": "AGPL-3.0"
+}
