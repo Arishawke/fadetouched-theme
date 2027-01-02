@@ -5,7 +5,7 @@
   "optional": [],
   "js": "index.js",
   "author": "Arishawke",
-  "version": "0.3.55",
-  "auto_update": false,
+  "version": "0.3.56",
+  "auto_update": true,
   "license": "AGPL-3.0"
 }

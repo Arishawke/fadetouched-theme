@@ -11,6 +11,8 @@ Based on the lovely [Moonlit Echoes](https://github.com/RivelleDays/SillyTavern-
 3. Open [Fadetouched.json](https://github.com/Arishawke/fadetouched-theme/blob/main/ports/sillytavern/Fadetouched.json) and choose **Download raw file**.
 4. Under **User Settings > UI Theme**, import the JSON file and select **Fadetouched**.
 
+If you installed from the SillyTavern branch before 0.3.56, update Fadetouched once in **Manage Extensions** and reload. Future updates are eligible for automatic installation when SillyTavern updates. The theme JSON is imported separately.
+
 Leave Custom CSS on. If you have Moonlit Echoes installed, disable it in **Manage Extensions**.
 
 ## Layouts
