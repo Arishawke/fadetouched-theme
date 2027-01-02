@@ -45,7 +45,7 @@
 - [ ] KDE Plasma cohesive suite and Kvantum (generated for Plasma 6.6; awaiting CachyOS application testing)
 - [ ] btop (unverified - btop is not installed on this machine)
 - [ ] Cava (unverified - Cava is not installed on this machine)
-- [ ] fish (unverified - Megan doesn't run fish)
+- [ ] fish (unverified)
 - [ ] Foot (unverified - generated plain color include)
 - [ ] Gemini CLI (unverified - Gemini CLI is not installed on this machine)
 - [ ] Mintty (unverified - generated theme file)

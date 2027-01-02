@@ -1,11 +1,12 @@
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, copyFileSync, existsSync, rmSync } from "node:fs";
+import { homedir } from "node:os";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { recolorMap, cbmpColors, FRAMES } from "./colors.mjs";
 import { waitFrame, progressFrame } from "./spinner.mjs";
 
 const here = (p) => fileURLToPath(new URL(p, import.meta.url));
-const OUT = process.env.CURSOR_OUT || "/home/megan/.cache/ft-cursor-build/ports-cursor-out";
+const OUT = process.env.CURSOR_OUT || `${homedir()}/.cache/ft-cursor-build/ports-cursor-out`;
 const SVG = `${OUT}/svg`;
 const BITMAPS = `${OUT}/bitmaps/Fadetouched-Modern`;
 const X = `${OUT}/x11`;
