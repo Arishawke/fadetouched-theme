@@ -10,6 +10,8 @@ All notable changes to Fadetouched are documented here. The format follows
 - Added [Fadetouched for SillyTavern](ports/sillytavern/) 0.3.43 with five message layouts, three composers, and a companion extension. The `sillytavern` branch tracks the extension for installation and updates from SillyTavern.
 
 ### Changed
+- Fadetouched 0.3.56 opts into automatic extension updates when SillyTavern updates.
+- The cursor build now defaults to the current user's home directory.
 - Updated SillyTavern to 0.3.55 with searchable settings, favorites, layout previews, adjustable popup opacity, and scrollable chat previews. Improved tooltip contrast, standardized labels and button order, and kept notifications below the top bar while dialogs are open.
 
 ### Documentation
