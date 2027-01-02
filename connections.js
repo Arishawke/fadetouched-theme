@@ -15,7 +15,7 @@ export function mountConnections() {
     let active = 'Model';
     const expanded = new Set(['Model']);
     const groups = new Map();
-    const choices = buttonGroup('Connections layout', 'ft-api-options');
+    const choices = buttonGroup('Connections Layout', 'ft-api-options');
     header.querySelector('.ft-menu-close')?.before(choices);
     if (!choices.isConnected) header.append(choices);
     const rail = document.createElement('div');
@@ -23,7 +23,7 @@ export function mountConnections() {
     column.prepend(rail);
     const browser = document.createElement('div');
     browser.className = 'ft-api-models';
-    browser.innerHTML = '<input type="search" class="text_pole" aria-label="Filter models" placeholder="Filter models by name or provider"><div></div>';
+    browser.innerHTML = '<input type="search" class="text_pole" aria-label="Filter Models" placeholder="Filter models by name or provider"><div></div>';
     const [search, results] = browser.children;
     let model;
     for (const name of ['Fold', 'Index']) {
@@ -143,7 +143,7 @@ export function mountConnections() {
         group('Model', modelFields, () => selected(model));
         group('Routing', routing, () => {
             const providers = byId(chat ? 'openrouter_providers_chat' : 'openrouter_providers_text');
-            return router ? [...providers?.selectedOptions || []].map(o => o.label).join(', ') || 'All providers' : 'Model sorting';
+            return router ? [...providers?.selectedOptions || []].map(o => o.label).join(', ') || 'All Providers' : 'Model Sorting';
         });
         if (chat && processing) group('Processing', [processing], () => selected(byId('custom_prompt_post_processing')));
         if (!groups.has(active)) active = model ? 'Model' : 'Connection';

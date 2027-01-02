@@ -60,6 +60,10 @@ body.ft-glass dialog.popup[data-ft-popup] {
             margin: 0;
             gap: 8px;
             justify-content: flex-end;
+            &:has(> .popup-button-ok, > .popup-button-custom):has(> .popup-button-cancel) {
+                flex-direction: row;
+                > .popup-button-cancel { order: 1; }
+            }
             > .menu_button {
                 font-size: .9em;
                 letter-spacing: normal;

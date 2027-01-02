@@ -12,7 +12,7 @@ export function mountFormatting() {
     let chat, active;
     const expanded = new Set();
 
-    const options = buttonGroup('Advanced Formatting layout', 'ft-format-options');
+    const options = buttonGroup('Advanced Formatting Layout', 'ft-format-options');
     header.insertBefore(options, header.querySelector(':scope > .ft-menu-close'));
     const work = add(panel, 'div', 'ft-format-work');
     const nav = add(work, 'div', 'ft-format-nav');
@@ -38,7 +38,7 @@ export function mountFormatting() {
         ['Stopping Strings', [block('custom_stopping_strings')], () => get('custom_stopping_strings').value.trim() ? 'Custom' : 'None'],
         ['Tokenizer', [block('tokenizer')], () => selected('tokenizer')],
         ['Reasoning', [block('reasoning_auto_parse')], () => get('reasoning_auto_parse').checked ? 'Auto-parse' : 'Manual'],
-        ['Miscellaneous', [block('start_reply_with')], () => get('start_reply_with').value || 'Reply options'],
+        ['Miscellaneous', [block('start_reply_with')], () => get('start_reply_with').value || 'Reply Options'],
     ];
     const reasoning = get('reasoning_select')?.closest('details');
     const slots = [];

@@ -416,7 +416,7 @@ body.ft-glass #ft-picker {
     }
 }
 
-/* Bloom keeps Toastr's native actions, timers, and placement. */
+/* SillyTavern moves the same container into the active dialog. */
 body.ft-glass #toast-container {
     --bloom-opacity: 80%;
     max-height: calc(100dvh - var(--topBarBlockSize, 50px) - 32px);
@@ -424,7 +424,10 @@ body.ft-glass #toast-container {
     overscroll-behavior: contain;
     scrollbar-width: thin;
 
-    &.toast-top-center { margin-top: calc(var(--topBarBlockSize, 50px) + 10px); }
+    &.toast-top-center {
+        top: 0;
+        margin-top: calc(var(--topBarBlockSize, 50px) + 10px);
+    }
     > .toast-success {
         --bloom-tint: #19433c;
         --bloom-ink: #b5ecdc;
@@ -647,7 +650,6 @@ input[type="range"] {
     max-height: calc(100dvh - 20%);
     overflow: visible;
     backface-visibility: hidden;
-    transform: translateZ(0);
     -webkit-font-smoothing: subpixel-antialiased;
     --popup-animation-speed: var(--animation-duration-slow);
     box-shadow: 0px 0px 25px color-mix(in srgb, var(--SmartThemeShadowColor) 90%, transparent);;

@@ -41,7 +41,7 @@ export function mountExtensions() {
         return node;
     }
 
-    const bar = buttonGroup('Extensions view', 'ft-ext-views');
+    const bar = buttonGroup('Extensions View', 'ft-ext-views');
     ui.push(bar);
     header.querySelector('h3').after(bar);
     const tools = tracked('div', 'ft-ext-tools');
@@ -57,7 +57,7 @@ export function mountExtensions() {
     const rest = tracked('h4', 'ft-ext-rest', 'Extensions');
     const empty = tracked('div', 'ft-ext-empty', 'No matching extensions. ');
     header.after(tools, nav, favorites, rest, empty);
-    addButton(empty, 'Show all', () => {
+    addButton(empty, 'Show All', () => {
         search.value = '';
         category = 'All';
         render(true);

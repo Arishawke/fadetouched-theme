@@ -1,3 +1,65 @@
+body.ft-glass {
+    --ft-tip-surface: rgb(13 32 33 / max(78%, var(--ft-menus, 86%) - 6%));
+    --ft-tip-filter: blur(var(--ft-blur, 8px));
+}
+body.ft-glass.no-blur {
+    --ft-tip-surface: #0d2021;
+    --ft-tip-filter: none;
+}
+/* Browsers without this media feature can reject both the query and its inverse. */
+@media (prefers-reduced-transparency: reduce) {
+    body.ft-glass {
+        --ft-tip-surface: #0d2021;
+        --ft-tip-filter: none;
+    }
+}
+
+body.ft-glass > :is(.ft-message-preview, .ft-hint) {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    z-index: 4001;
+    box-sizing: border-box;
+    width: min(34em, 100vw - 24px);
+    max-height: min(42dvh, 24em);
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #a8ded480 transparent;
+    padding: 16px 20px;
+    white-space: pre-wrap;
+}
+body.ft-glass > .ft-hint {
+    width: max-content;
+    max-width: min(26em, 100vw - 24px);
+}
+/* Share the surface without changing extension-owned visibility, placement, or interaction. */
+body.ft-glass #ps-global-tooltip,
+body.ft-glass :is([role="tooltip"]:not(:has(> .tooltip-inner)), .tooltip-inner, .ui-tooltip, .tippy-box) {
+    border: 1px solid #a8ded459;
+    border-top: 2px solid var(--customThemeColor, #a8ded4);
+    background: var(--ft-tip-surface);
+    backdrop-filter: var(--ft-tip-filter);
+    box-shadow: 0 8px 28px #030d1080;
+    color: #e6efec;
+    font-family: inherit;
+    font-size: .9em;
+    line-height: 1.4;
+    text-shadow: none;
+    overflow-wrap: anywhere;
+    padding: 7px 11px;
+    border-radius: 7px;
+}
+body.ft-glass #ps-global-tooltip .ps-tooltip-title {
+    color: var(--customThemeColor, #a8ded4);
+}
+body.ft-glass > .ft-message-preview[role="tooltip"] {
+    font-size: 1em;
+    line-height: 1.55;
+    border-radius: 10px;
+    padding: 16px 20px;
+}
+
 body.ft-glass #chat > .welcomePanel[data-ft-welcome] {
     --welcome-muted: #bdcfcc;
     flex: none;

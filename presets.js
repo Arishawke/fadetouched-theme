@@ -34,8 +34,8 @@ export function mountPresets() {
         ranges.insertBefore(seed, blocks[prompts]);
     }
 
-    const options = buttonGroup('Preset layout', 'ft-preset-nav');
-    const tabs = buttonGroup('Preset section', 'ft-preset-nav');
+    const options = buttonGroup('Preset Layout', 'ft-preset-nav');
+    const tabs = buttonGroup('Preset Section', 'ft-preset-nav');
     presets.prepend(options);
     presets.append(tabs);
     for (const name of ['Index', 'Fold']) {
@@ -72,7 +72,7 @@ export function mountPresets() {
         groups[name][0].before(header);
     }
 
-    const more = element('button', 'ft-preset-fold', 'More settings');
+    const more = element('button', 'ft-preset-fold', 'More Settings');
     more.append(element('i', 'fa-solid fa-chevron-down'));
     const extra = [...advanced.children].filter(node => !node.contains(manager));
     function showExtra(open) {

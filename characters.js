@@ -7,13 +7,23 @@ export function mountCharacterEditor() {
     if (!first || !form.querySelector('#descriptionWrapper')) return;
 
     const popup = document.getElementById('character_popup');
+    const headings = new Map();
+    const titles = new Map([['First message', 'First Message'], ['Personality summary', 'Personality Summary'], ['Examples of dialogue', 'Examples of Dialogue']]);
+    for (const root of [form, popup]) {
+        for (const label of root?.querySelectorAll('span[data-i18n]') ?? []) {
+            const title = titles.get(label.dataset.i18n);
+            if (!title || label.childElementCount || label.textContent.trim() !== label.dataset.i18n) continue;
+            headings.set(label, label.textContent);
+            label.textContent = title;
+        }
+    }
     const sections = [];
     const advanced = [];
     const list = document.getElementById('rm_button_characters');
     const back = document.createElement('button');
     back.type = 'button';
     back.className = 'ft-character-back';
-    back.textContent = 'Back to characters';
+    back.textContent = 'Back to Characters';
     back.onclick = () => list.click();
     if (list) form.prepend(back);
 
@@ -94,6 +104,9 @@ export function mountCharacterEditor() {
     form.classList.add('ft-fold-editor');
     return () => {
         headerObserver.disconnect();
+        for (const [label, original] of headings) {
+            if (label.textContent === titles.get(label.dataset.i18n)) label.textContent = original;
+        }
         lore.remove();
         if (titleSlot.parentNode) titleSlot.replaceWith(title);
         observer.disconnect();
@@ -126,7 +139,7 @@ function mountAdvancedDefinitions(popup) {
         title.prepend(portrait);
     }
 
-    const choices = buttonGroup('Advanced Definitions layout', 'ft-advanced-options');
+    const choices = buttonGroup('Advanced Definitions Layout', 'ft-advanced-options');
     title.after(choices);
     const work = add(popup, 'div', 'ft-advanced');
     popup.querySelector('#character_popup_ok')?.before(work);
@@ -170,7 +183,7 @@ function mountAdvancedDefinitions(popup) {
     group('Character', find('personality_div'), find('scenario_div'));
     group('Dialogue', find('mes_example_div'), find('talkativeness_div'));
     group("Character's note", find('depth_prompt_div'));
-    group('Prompt overrides', find('system_prompt_textarea')?.closest('.inline-drawer'));
+    group('Prompt Overrides', find('system_prompt_textarea')?.closest('.inline-drawer'));
     group('Metadata', find('creator_textarea')?.closest('.inline-drawer'));
 
     const buttons = layouts.map(name => {

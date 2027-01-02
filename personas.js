@@ -24,7 +24,7 @@ export function mountPersonas() {
         return group;
     }
 
-    const bar = choices('Persona view', ['Index', 'Gallery'], name => {
+    const bar = choices('Persona View', ['Index', 'Gallery'], name => {
         if (view === name) return;
         view = name;
         const context = SillyTavern.getContext();
@@ -32,7 +32,7 @@ export function mountPersonas() {
         render(true);
     });
     header.firstElementChild.after(bar);
-    const filters = choices('Filter personas on this page', ['All', ...Object.keys(states)], name => {
+    const filters = choices('Filter Personas on This Page', ['All', ...Object.keys(states)], name => {
         filter = name;
         render(true);
     });

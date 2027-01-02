@@ -2,6 +2,11 @@ body.ft-glass #shadow_select_chat_popup:has([data-ft-history]) {
     background: rgb(2 12 14 / 36%);
 }
 
+/* Keep the history surface independent of Veilscript's panel tint. */
+body.ft-glass #select_chat_popup[data-ft-history] {
+    background: rgb(11 28 29 / var(--ft-menus, 86%));
+}
+
 #select_chat_popup[data-ft-history] {
     --history-line: rgb(190 219 211 / 21%);
     --history-muted: #b7cbc7;
@@ -13,7 +18,6 @@ body.ft-glass #shadow_select_chat_popup:has([data-ft-history]) {
     max-width: 96vw;
     height: min(79dvh, 910px);
     padding: clamp(12px, 1.5vw, 28px);
-    background: rgb(11 28 29 / var(--ft-menus, 86%));
     border: 1px solid var(--history-line);
     color: #e5eeeb;
     line-height: 1.4;
@@ -108,10 +112,19 @@ body.ft-glass #shadow_select_chat_popup:has([data-ft-history]) {
     .select_chat_block[highlight] .select_chat_block_filename { color: var(--customThemeColor); }
     .select_chat_actions { align-items: center; }
     :is(.select_chat_actions > div, .renameChatButton) { opacity: .8; }
-    .select_chat_block_mes { overflow-wrap: anywhere; font-size: .95em; }
+    :is(.select_chat_block_mes, .avn-preview) { overflow-wrap: anywhere; font-size: .95em; }
+    /* Veilscript supplies clean prose even when its optional history styling is off. */
+    #select_chat_div .select_chat_block_mes:has(+ .avn-preview) { display: none; }
+    #select_chat_div .select_chat_block_mes + .avn-preview { display: block; }
     .ft-history-open { align-self: flex-start; }
 
     &[data-ft-history="Timeline"] {
+        #select_chat_div .select_chat_block_mes + .avn-preview {
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 3;
+            overflow: hidden;
+        }
         [data-ft-day]::before {
             content: attr(data-ft-day);
             display: block;
@@ -157,7 +170,7 @@ body.ft-glass #shadow_select_chat_popup:has([data-ft-history]) {
         .select_chat_block { border: 0; background: transparent; padding: 0; gap: 22px; }
         #select_chat_name_wrapper > div { flex: 1 1 100%; justify-content: space-between; }
         .select_chat_block_filename { font-size: 1.22em; }
-        .select_chat_block_mes {
+        :is(.select_chat_block_mes, .avn-preview) {
             display: block;
             white-space: pre-wrap;
             border-top: 1px solid var(--history-line);
@@ -169,6 +182,9 @@ body.ft-glass #shadow_select_chat_popup:has([data-ft-history]) {
 }
 
 body.no-blur #select_chat_popup[data-ft-history] { background: #0b1c1d; }
+@media (prefers-reduced-transparency: reduce) {
+    body.ft-glass #select_chat_popup[data-ft-history] { background: #0b1c1d; }
+}
 
 @media (max-height: 540px) {
     #select_chat_popup[data-ft-history] {

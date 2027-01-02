@@ -52,7 +52,7 @@ function addMessageDetails(row) {
     button.type = 'button';
     button.className = 'ft-fold';
     button.setAttribute('aria-expanded', 'true');
-    button.title = 'Collapse message';
+    button.title = 'Collapse Message';
     header.append(button);
 }
 
@@ -84,7 +84,7 @@ function toggleFold(event) {
     event.stopPropagation();
     const closed = button.closest('.mes').classList.toggle('ft-folded');
     button.setAttribute('aria-expanded', String(!closed));
-    button.title = closed ? 'Expand message' : 'Collapse message';
+    button.title = closed ? 'Expand Message' : 'Collapse Message';
 }
 
 export function syncMessages(chat) {

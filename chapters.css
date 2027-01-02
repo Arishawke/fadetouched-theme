@@ -1,3 +1,19 @@
+/* Veilscript's chat bar and the native Chat History window have separate controls. */
+body.ft-glass {
+    &.no-blur {
+        --ft-notebook-opacity: 100%;
+        --ft-notebook-filter: none;
+    }
+    @media (prefers-reduced-transparency: reduce) {
+        --ft-notebook-opacity: 100%;
+        --ft-notebook-filter: none;
+    }
+    :is(.avn-flyout, #avn-lore-pop, dialog.avn-tool, dialog.avn-dialog) {
+        background: rgb(16 35 34 / var(--ft-notebook-opacity, var(--ft-popups, 88%)));
+        backdrop-filter: var(--ft-notebook-filter, blur(var(--ft-blur, 8px)));
+    }
+}
+
 /* Chapters uses the original actions and separators, including late extension items. */
 body.ft-glass :is(#options, #extensionsMenu, #gg_tools_menu, #pg_tools_menu) {
     --chapter-width: min(295px, 100vw - 16px);
@@ -10,7 +26,7 @@ body.ft-glass :is(#options, #extensionsMenu, #gg_tools_menu, #pg_tools_menu) {
     padding: 6px 12px 10px;
     border: 1px solid #b0ded33d;
     border-radius: 10px;
-    background: rgb(12 30 30 / max(86%, var(--ft-menus, 86%)));
+    background: rgb(12 30 30 / var(--ft-popups, max(86%, var(--ft-menus, 86%))));
     backdrop-filter: blur(calc(var(--ft-blur, 8px) * 2));
     box-shadow: 0 10px 36px #0005;
     font-size: max(16px, var(--mainFontSize) * .86);

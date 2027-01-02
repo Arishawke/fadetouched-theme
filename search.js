@@ -93,10 +93,10 @@ export function mountSearch() {
     }
     const panel = document.createElement('section');
     panel.className = 'ft-search';
-    panel.setAttribute('aria-label', 'Search chat');
+    panel.setAttribute('aria-label', 'Search Chat');
     panel.innerHTML = `
         <div class="ft-search-tools">
-            <div role="group" aria-label="Search layout"></div>
+            <div role="group" aria-label="Search Layout"></div>
             <input type="search" placeholder="Search this chat" aria-label="Search this chat" autocomplete="off">
             <select aria-label="Speaker"><option>Both</option><option>Character</option><option>Player</option></select>
             <small role="status"></small>
@@ -110,11 +110,11 @@ export function mountSearch() {
     function setCounter(value) {
         if (counter.data !== value) counter.data = value;
     }
-    const load = button('Load match', () => select(selected, true));
+    const load = button('Load Match', () => select(selected, true));
     load.className = 'ft-search-load';
-    const previous = button('Previous match', () => step(-1), 'chevron-up');
-    const next = button('Next match', () => step(1), 'chevron-down');
-    tools.append(load, previous, next, button('Close search', () => close(true), 'xmark'));
+    const previous = button('Previous Match', () => step(-1), 'chevron-up');
+    const next = button('Next Match', () => step(1), 'chevron-down');
+    tools.append(load, previous, next, button('Close Search', () => close(true), 'xmark'));
     for (const name of ['Find', 'Index']) {
         tools.firstElementChild.append(button(name, () => {
             if (view === name) return;

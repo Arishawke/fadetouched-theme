@@ -537,7 +537,20 @@ body.ft-glass #rm_ch_create_block #form_create.ft-fold-editor {
             }
             &[aria-expanded=true] { color: var(--customThemeColor); }
             &[aria-expanded=true]::after { transform: rotate(225deg); }
-            &[aria-expanded=false] ~ :not(.extension_token_counter) { display: none !important; }
+            &[aria-expanded=false] ~ :not(.extension_token_counter, .avn-editor-tools) { display: none !important; }
+        }
+        &:has(> .avn-editor-tools) {
+            display: grid;
+            grid-template-columns: auto minmax(0, 1fr) auto;
+            align-items: center;
+            column-gap: .7em;
+            > * { grid-column: 1 / -1; min-width: 0; }
+            > .ft-fold-toggle { grid-area: 1 / 1; padding-right: 0; }
+            > .avn-editor-tools { grid-area: 1 / 2; }
+            > .extension_token_counter { grid-area: 1 / 3; position: static; width: auto; margin: 0 28px 0 0; }
+            @container (max-width: 24em) {
+                > .avn-editor-tools { grid-area: 2 / 1 / auto / -1; margin-bottom: .6em; }
+            }
         }
         > .extension_token_counter {
             position: absolute;

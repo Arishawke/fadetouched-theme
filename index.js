@@ -1,7 +1,7 @@
 import { syncGlass } from './glass.js';
 import { mountBackgrounds } from './backgrounds.js';
 import { mountPresets } from './presets.js';
-import { mountWelcome } from './welcome.js';
+import { mountWelcome, mountHints } from './welcome.js';
 import { mountHistory } from './history.js';
 import { mountEditor } from './editor.js';
 import { mountSearch } from './search.js';
@@ -23,6 +23,7 @@ let releaseFormatting;
 let releaseBackgrounds;
 let releasePresets;
 let releaseWelcome;
+let releaseHints;
 let releaseHistory;
 let releaseMessageEditor;
 let releaseSearch;
@@ -42,6 +43,7 @@ function syncTheme() {
         releaseBackgrounds ??= mountBackgrounds();
         releasePresets ??= mountPresets();
         releaseWelcome ??= mountWelcome();
+        releaseHints ??= mountHints();
         releaseHistory ??= mountHistory();
         releaseMessageEditor ??= mountEditor(document.getElementById('chat'));
         releaseSearch ??= mountSearch();
@@ -59,6 +61,8 @@ function syncTheme() {
         releaseHistory = undefined;
         releaseWelcome?.();
         releaseWelcome = undefined;
+        releaseHints?.();
+        releaseHints = undefined;
         releasePresets?.();
         releasePresets = undefined;
         releaseBackgrounds?.();

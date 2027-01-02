@@ -9,15 +9,15 @@ export function mountLorebook() {
     if (!list || !pin) return;
 
     let mode = SillyTavern.getContext().extensionSettings.fadetouched?.loreView === 'Ledger' ? 'Ledger' : 'Desk';
-    const bar = buttonGroup('Lorebook view', 'ft-lore-views');
+    const bar = buttonGroup('Lorebook View', 'ft-lore-views');
     const catalog = document.createElement('nav');
     catalog.className = 'ft-lore-list';
-    catalog.setAttribute('aria-label', 'Entries on this page');
+    catalog.setAttribute('aria-label', 'Entries on This Page');
     const filter = document.createElement('select');
-    filter.setAttribute('aria-label', 'Filter this page');
+    filter.setAttribute('aria-label', 'Filter This Page');
     const strategies = { normal: 'Keyword', constant: 'Constant', vectorized: 'Vectorized' };
     for (const label of ['All on page', 'Enabled', 'Disabled', ...Object.values(strategies)]) {
-        filter.add(new Option(label, label));
+        filter.add(new Option(label === 'All on page' ? 'All on Page' : label, label));
     }
     const originals = new WeakMap();
     const buttons = new Map();

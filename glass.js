@@ -1,3 +1,4 @@
+import { appearancePanel } from './appearance.js';
 import { savePreferences } from './preferences.js';
 import { syncMessages, releaseMessages } from './messages.js';
 import { addHeaders, releaseHeaders } from './headers.js';
@@ -6,11 +7,12 @@ import { mountLorebook } from './lorebook.js';
 import { mountSettings } from './settings.js';
 
 const controls = [
-    ['chat', 'Chat message opacity', 85, 100, '%', 'Raise this to show less wallpaper behind messages.'],
-    ['panels', 'Side panel opacity', 80, 100, '%', 'Presets and Characters'],
-    ['menus', 'Center menu opacity', 86, 100, '%', 'Connections, Settings, and other center menus'],
-    ['blur', 'Glass blur', 8, 24, 'px', 'Softens the background behind messages, panels, and menus.'],
-    ['wallpaper', 'Wallpaper blur', 2, 10, 'px', 'Softens the entire background, including the gaps between messages.'],
+    ['chat', 'Chat Message Opacity', 85, 100, '%', 'Raise this to show less wallpaper behind messages.'],
+    ['panels', 'Side Panel Opacity', 80, 100, '%', 'Presets and Characters'],
+    ['menus', 'Center Menu Opacity', 86, 100, '%', 'Connections, Settings, and other center menus'],
+    ['popups', 'Popup Menu Opacity', 88, 100, '%', 'Veilscript popovers and chat tool menus'],
+    ['blur', 'Glass Blur', 8, 24, 'px', 'Softens the background behind messages, panels, and menus.'],
+    ['wallpaper', 'Wallpaper Blur', 2, 10, 'px', 'Softens the entire background, including the gaps between messages.'],
 ];
 
 const sheet = document.createElement('link');
@@ -25,7 +27,7 @@ drawer.innerHTML = `
             <div class="inline-drawer-icon fa-solid fa-circle-chevron-down down"></div>
         </div>
         <div class="inline-drawer-content" id="ft-glass-settings">
-            <label for="ft-message-layout">Message layout</label>
+            <label for="ft-message-layout">Message Layout</label>
             <select id="ft-message-layout" class="text_pole">
                 <option>Haze</option>
                 <option>Whisper</option>
@@ -39,11 +41,12 @@ drawer.innerHTML = `
                 <option>Echo</option>
                 <option>Letter</option>
             </select>
-            <button type="button" class="menu_button">Reset to defaults</button>
+            <button type="button" class="menu_button">Reset to Defaults</button>
         </div>
     </div>`;
 
 const reset = drawer.querySelector('button');
+reset.classList.add('ft-look-all');
 const layout = drawer.querySelector('#ft-message-layout');
 function applyLayout(value) {
     layout.value = value;
@@ -72,7 +75,7 @@ const wordText = words.appendChild(document.createTextNode(''));
 const expand = document.createElement('button');
 expand.type = 'button';
 expand.className = 'fa-solid fa-expand';
-expand.title = 'Expand draft';
+expand.title = 'Expand Draft';
 expand.setAttribute('aria-label', expand.title);
 expand.setAttribute('aria-pressed', 'false');
 const draft = () => document.getElementById('send_textarea');
@@ -173,7 +176,8 @@ for (const type of [eventTypes.PERSONA_CHANGED, eventTypes.CHAT_CHANGED, eventTy
 
 const fields = new Map();
 function apply(key, value) {
-    const { input, output, unit } = fields.get(key);
+    const { input, output, unit, number } = fields.get(key);
+    if (number) number.value = value;
     input.value = value;
     output.value = value + unit;
     input.setAttribute('aria-valuetext', value + unit);
@@ -187,7 +191,8 @@ function save() {
     );
     glass.layout = layout.value;
     glass.composer = composer.value;
-    savePreferences(context, { glass });
+    savePreferences(context, { glass: { ...context.extensionSettings.fadetouched?.glass, ...glass } });
+    refreshPanel();
 }
 
 for (const [key, title, , max, unit, hint] of controls) {
@@ -211,6 +216,18 @@ reset.onclick = () => {
     for (const [key, , initial] of controls) apply(key, initial);
     save();
 };
+
+const root = drawer.querySelector('#ft-glass-settings');
+const refreshPanel = appearancePanel(root, layout, composer, fields, () => {
+    applyLayout('Haze');
+    applyComposer('Veil');
+    save();
+}, () => {
+    for (const [key, , initial] of controls) apply(key, initial);
+    save();
+});
+root.append(reset);
+reset.textContent = 'Reset Layout and Glass';
 
 let releaseSettings;
 let releaseLorebook;
@@ -253,4 +270,5 @@ export function syncGlass(enabled) {
         const value = saved?.[key];
         apply(key, Number.isInteger(value) && value >= 0 && value <= max ? value : initial);
     }
+    refreshPanel();
 }
