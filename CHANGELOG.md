@@ -9,6 +9,9 @@ All notable changes to Fadetouched are documented here. The format follows
 ### Added
 - Added [Fadetouched for SillyTavern](ports/sillytavern/) 0.3.43 with five message layouts, three composers, and a companion extension. The `sillytavern` branch tracks the extension for installation and updates from SillyTavern.
 
+### Changed
+- Updated SillyTavern to 0.3.55 with searchable settings, favorites, layout previews, adjustable popup opacity, and scrollable chat previews. Improved tooltip contrast, standardized labels and button order, and kept notifications below the top bar while dialogs are open.
+
 ### Documentation
 - Added installation guides for 31 ports, expanded VS Code and KDE Plasma setup instructions, and added palette swatches to the port directory.
 

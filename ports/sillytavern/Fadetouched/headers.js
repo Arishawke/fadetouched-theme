@@ -62,7 +62,7 @@ export function addHeaders() {
             moveControl(holder, header);
             holder.classList.add('ft-menu-pin');
             const label = pin.getAttribute('aria-label');
-            if (!label) pin.setAttribute('aria-label', 'Pin panel');
+            if (!label) pin.setAttribute('aria-label', 'Pin Panel');
             keepOpenOnUnpin(pin, panel, toggle);
             holder.insertAdjacentHTML('beforeend', '<svg aria-hidden="true" viewBox="0 0 24 24"><path transform="rotate(36 12 12)" d="M7 3h10l-1.5 1.5v6Q19 12 19 15H5q0-3 3.5-4.5v-6ZM12 15v7"/></svg>');
             const glyph = holder.lastElementChild;
@@ -76,8 +76,8 @@ export function addHeaders() {
         const close = document.createElement('button');
         close.type = 'button';
         close.className = 'ft-menu-close';
-        close.title = 'Close panel';
-        close.setAttribute('aria-label', 'Close panel');
+        close.title = 'Close Panel';
+        close.setAttribute('aria-label', 'Close Panel');
         close.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></svg>';
         close.onclick = () => {
             toggle.click();

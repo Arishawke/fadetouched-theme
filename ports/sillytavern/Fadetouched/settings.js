@@ -16,7 +16,7 @@ export function mountSettings() {
     const defaults = ['themes', 'chat_width_slider', 'font_scale', 'blur_strength',
         'messageTimestampsEnabled', 'messageTokensEnabled', 'send_on_enter', 'restore_user_input'];
     const favorites = new Set(Array.isArray(preferences?.favorites) ? preferences.favorites : defaults);
-    const categories = ['Appearance', 'Message details', 'Characters', 'Chat & input', 'Generation', 'Advanced'];
+    const categories = ['Appearance', 'Message Details', 'Characters', 'Chat & Input', 'Generation', 'Advanced'];
     const expanded = new Set(['Appearance']);
     let active = categories[0];
 
@@ -32,7 +32,7 @@ export function mountSettings() {
         return button;
     }
 
-    const bar = buttonGroup('Settings view', 'ft-setting-views');
+    const bar = buttonGroup('Settings View', 'ft-setting-views');
     header.firstElementChild.after(bar);
     const root = add(content, 'div', 'ft-settings');
     const storage = add(content, 'div', 'ft-setting-storage');
@@ -106,7 +106,7 @@ export function mountSettings() {
         }
         if (query) {
             const hits = items.filter(item => [item.label, item.id, item.group].join(' ').toLowerCase().includes(query));
-            add(root, 'h4', '', hits.length ? 'Search results' : 'No matching settings');
+            add(root, 'h4', '', hits.length ? 'Search Results' : 'No matching settings');
             hits.forEach(item => show(root, item));
         } else if (shelf) {
             add(root, 'h4', '', 'Favorites');
@@ -132,7 +132,7 @@ export function mountSettings() {
             }
         } else {
             const nav = add(root, 'nav');
-            nav.setAttribute('aria-label', 'Settings categories');
+            nav.setAttribute('aria-label', 'Settings Categories');
             for (const name of categories) choice(nav, name, name === active, () => {
                 active = name;
                 render();

@@ -20,7 +20,7 @@ If you installed Fadetouched manually, move the old copy out of the extensions f
 
 ## Layouts
 
-Under **Extensions > Fadetouched**, choose a message layout and a composer. The defaults are Haze and Veil. Message opacity starts at 85%, and side panels start at 80%. Your saved settings stay the same. The theme follows the reduced motion setting in SillyTavern and on your device.
+Under **Extensions > Fadetouched**, expand **Layout** to preview message layouts and choose a composer. Use **Glass** to adjust opacity and blur, and use **Interface** to choose views for individual panels. Search across all three sections or star settings to find them under **Favorites**. The defaults are Haze and Veil. Message opacity starts at 85%, and side panels start at 80%. Your saved settings stay the same. The theme follows the reduced motion setting in SillyTavern and on your device.
 
 - **Message layout** lets you choose Haze, Whisper, Duet, Nightfall, or Dusk.
 - **Composer** lets you choose Veil for a compact text box, Echo for your persona portrait, or Letter for a larger draft with formatting and a word count.

@@ -26,7 +26,7 @@ export function mountBackgrounds() {
     const saved = context.extensionSettings.fadetouched?.backgroundView;
     let view = views.includes(saved) ? saved : 'Album';
     const events = new AbortController();
-    const options = buttonGroup('Background layout', 'ft-bg-options');
+    const options = buttonGroup('Background Layout', 'ft-bg-options');
     tools.prepend(options);
     for (const name of views) {
         const button = add(options, 'button', '', name);
@@ -51,12 +51,12 @@ export function mountBackgrounds() {
         button.onclick = run;
         return button;
     }
-    const prev = action('Previous background', 'chevron-left', () => step(-1));
-    const next = action('Next background', 'chevron-right', () => step(1));
-    const lock = action('Lock background to chat', 'lock', () => {
+    const prev = action('Previous Background', 'chevron-left', () => step(-1));
+    const next = action('Next Background', 'chevron-right', () => step(1));
+    const lock = action('Lock Background to Chat', 'lock', () => {
         current()?.querySelector(locked() ? '.jg-unlock' : '.jg-lock')?.click();
     });
-    const peek = add(meta, 'button', 'ft-bg-peek', 'View chat');
+    const peek = add(meta, 'button', 'ft-bg-peek', 'View Chat');
     peek.onclick = () => panel.querySelector('.ft-menu-close')?.click();
 
     const locked = () => panel.querySelector('.bg_example.locked-background');
@@ -124,13 +124,13 @@ export function mountBackgrounds() {
                 const style = getComputedStyle(wallpaper);
                 image.style.backgroundSize = style.backgroundSize;
                 image.style.backgroundPosition = style.backgroundPosition;
-                const label = title(tile) || 'Current background';
+                const label = title(tile) || 'Current Background';
                 if (name.textContent !== label) name.textContent = label;
                 detail.textContent = index < 0 ? tiles.length + ' in view' : (index + 1) + ' of ' + tiles.length;
                 prev.disabled = next.disabled = bulk || !tiles.length || (tiles.length === 1 && index === 0);
                 lock.disabled = bulk || !tile;
                 lock.setAttribute('aria-pressed', String(!!locked()));
-                lock.title = locked() ? 'Unlock chat background' : 'Lock background to chat';
+                lock.title = locked() ? 'Unlock Chat Background' : 'Lock Background to Chat';
                 lock.setAttribute('aria-label', lock.title);
             }
         }

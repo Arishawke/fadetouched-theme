@@ -22,10 +22,10 @@ export function mountHistory() {
     const context = SillyTavern.getContext();
     let view = context.extensionSettings.fadetouched?.historyView === 'Timeline' ? 'Timeline' : 'Desk';
     const toolbar = element('div', 'ft-history-tools');
-    const nav = buttonGroup('Chat history layout');
+    const nav = buttonGroup('Chat History Layout');
     const sort = element('select');
-    sort.setAttribute('aria-label', 'Sort chats');
-    for (const label of ['Recent', 'Oldest', 'A to Z', 'Most messages']) sort.add(new Option(label, label));
+    sort.setAttribute('aria-label', 'Sort Chats');
+    for (const label of ['Recent', 'Oldest', 'A to Z', 'Most messages']) sort.add(new Option(label === 'Most messages' ? 'Most Messages' : label, label));
     const total = element('small');
     total.setAttribute('aria-live', 'polite');
     const index = element('div', 'ft-history-index');
@@ -79,7 +79,7 @@ export function mountHistory() {
             index.append(button);
             const block = wrapper.querySelector('.select_chat_block');
             if (block && !block.querySelector('.ft-history-open')) {
-                const open = element('button', 'ft-history-open', current ? 'Return to chat' : 'Open chat');
+                const open = element('button', 'ft-history-open', current ? 'Return to Chat' : 'Open Chat');
                 open.onclick = event => {
                     event.stopPropagation();
                     block.click();
